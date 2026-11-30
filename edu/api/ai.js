@@ -32,6 +32,24 @@ const TASKS = {
 const SYS = 'Bạn là trợ lý soạn học liệu cho sinh viên đại học Việt Nam. Luôn trả về JSON hợp lệ, không markdown. Chỉ làm đúng tác vụ được giao, không đóng vai chatbot tự do.';
 const GRADE_SYS = 'Check English grammar for a Vietnamese learner. Reply JSON only: {"ok":true|false,"note":"one short Vietnamese sentence"}. ok is false only when the sentence is not understandable English or clearly misses the requested grammar.';
 
+/* Quét bài đọc: chọn từ như giáo viên IELTS bóc từ cho học viên band 6.0–7.5, không chọn từ phổ thông.
+   Đổi nội dung prompt thì tăng PASSAGE_VERSION để cache cũ (Redis + máy người dùng) không trả lại kết quả cũ. */
+const PASSAGE_VERSION = 'ielts2';
+const PASSAGE_SYS = 'You are an experienced IELTS teacher in Vietnam picking vocabulary from a reading passage for students aiming at band 6.5-7.5. Always reply with one line of valid JSON, no markdown.';
+const PASSAGE_TASK = [
+    'Chọn đúng 10 mục từ vựng HỌC THUẬT đáng học nhất trong đoạn, như giáo viên IELTS bóc từ cho học viên.',
+    'ƯU TIÊN (theo thứ tự):',
+    '1. Collocation / cụm học thuật xuất hiện trong đoạn: "pose a threat to", "be attributed to", "a substantial proportion of", "adverse effects", "sustainable development".',
+    '2. Từ thuộc Academic Word List hoặc trình độ B2-C2: deteriorate, unprecedented, exacerbate, mitigate, phenomenon, consensus, inherent, subsequently, viable, allocate.',
+    '3. Thuật ngữ chủ đề hay gặp trong IELTS (môi trường, khoa học, giáo dục, đô thị, sức khỏe, công nghệ, kinh tế, lịch sử).',
+    '4. Từ dùng để paraphrase câu hỏi Reading hoặc nâng band Writing.',
+    'KHÔNG CHỌN: từ A1-B1 quen thuộc (people, important, problem, different, country, city, school, work, make, use, help, good, big, many, often, become, increase, change...), tên riêng, số, ngày tháng, mạo từ, giới từ hay đại từ đứng một mình.',
+    'Nếu đoạn đơn giản, vẫn chọn 10 mục khó nhất có trong đoạn, ưu tiên cụm hơn từ đơn.',
+    'QUY TẮC: "w" phải nằm NGUYÊN VĂN trong đoạn (giữ đúng dạng chữ, có thể là cụm 2-5 từ). Không trùng lặp. Sắp từ đáng học nhất lên trước.',
+    'Khóa: w = từ/cụm; t = n|v|adj|adv|phr; p = IPA dạng gốc; m = nghĩa tiếng Việt ngắn ĐÚNG NGỮ CẢNH đoạn; h = "≈ 1-2 từ đồng nghĩa học thuật | 1 collocation hay" (tiếng Anh, dưới 60 ký tự); s = số thứ tự câu chứa từ, bắt đầu từ 0.',
+    '{"w":[{"w":"","t":"n","p":"/ /","m":"","h":"≈ synonym | collocation","s":0}]}'
+].join('\n');
+
 const buckets = new Map();
 
 function envGet(env, name) {
@@ -194,8 +212,8 @@ function messagesFor(task, body) {
     }
     if (task === 'passage') {
         return [
-            { role: 'system', content: SYS },
-            { role: 'user', content: 'Chọn đúng 10 từ hoặc cụm quan trọng nhất. Bỏ a, an, the và giới từ đứng một mình. JSON một dòng, khóa ngắn. w phải nằm nguyên văn trong đoạn. s là số câu bắt đầu từ 0.\n{"w":[{"w":"","t":"n","p":"/ /","m":"nghĩa Việt ngắn","h":"collocation ngắn","s":0}]}\n---\n' + clip(body.text, PASSAGE_CHARS) }
+            { role: 'system', content: PASSAGE_SYS },
+            { role: 'user', content: PASSAGE_TASK + '\n---\n' + clip(body.text, PASSAGE_CHARS) }
         ];
     }
     if (task === 'recall') {
@@ -242,6 +260,8 @@ const PASSAGE_STOP = {
     they: 1, them: 1, for: 1, not: 1, but: 1, are: 1, was: 1, has: 1, had: 1, its: 1, also: 1
 };
 
+const ACADEMIC_TAIL = /(tion|sion|ment|ity|ance|ence|ism|ous|ive|ible|able|ical|ise|ize|ify|ate)$/i;
+
 function syntheticPassage(text) {
     const found = String(text || '').match(/[A-Za-z][A-Za-z'-]{3,}/g) || [];
     const seen = {};
@@ -252,7 +272,9 @@ function syntheticPassage(text) {
         seen[low] = 1;
         ranked.push(word);
     });
-    ranked.sort((a, b) => b.length - a.length);
+    /* Bản xem trước không gọi AI: ưu tiên từ có đuôi học thuật (-tion, -ment, -ity, -ous, -ive...) rồi tới độ dài. */
+    const score = (w) => w.length + (ACADEMIC_TAIL.test(w) ? 6 : 0);
+    ranked.sort((a, b) => score(b) - score(a));
     const cards = ranked.slice(0, 3).map((word) => ({ w: word, t: '', p: '', m: '', h: '', s: 0 }));
     while (cards.length < 3) cards.push({ w: 'sample', t: '', p: '', m: '', h: '', s: 0 });
     for (let i = 0; i < 7; i++) cards.push({ w: 'locked', t: 'n', p: '', m: '', h: '', s: 0 });
@@ -347,7 +369,7 @@ async function handleRequest(incoming, env, edge) {
         const code = fundCode(body.code);
         if (!code) return json(400, { error: 'Thiếu mã quỹ.' }, extra);
         const passageText = clip(body.text, PASSAGE_CHARS);
-        const passageKey = textHash(passageText);
+        const passageKey = textHash(PASSAGE_VERSION + '|' + passageText);
         const cached = await readPassageCache(env, passageKey);
         if (cached) {
             return json(200, { content: cached, preview: false, cached: true }, extra);
@@ -470,7 +492,7 @@ async function handleRequest(incoming, env, edge) {
         else {
             try { aiMeta.aiUsed = await chargeAiWords(env, chargedCode, 10); } catch (e) {}
             const passageText = clip(body.text, PASSAGE_CHARS);
-            await writePassageCache(env, textHash(passageText), content);
+            await writePassageCache(env, textHash(PASSAGE_VERSION + '|' + passageText), content);
         }
     }
     return json(200, Object.assign({ content: content }, aiMeta), extra);
