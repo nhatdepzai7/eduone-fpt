@@ -198,7 +198,8 @@
         const raw = S.cleanText(text, 2500);
         if (String(text || '').trim().length > 2500) throw new Error('Mỗi lần quét tối đa 2500 ký tự.');
         if (raw.length < 40) throw new Error('Hãy dán một đoạn văn dài hơn một câu.');
-        const hash = passageHash(raw);
+        /* 'ielts2' khớp PASSAGE_VERSION trong api/ai.js: đổi prompt thì bỏ kết quả cũ đã lưu trên máy. */
+        const hash = passageHash('ielts2|' + raw);
         const bag = Store.prefs.get('passageCache', {}) || {};
         if (bag[hash] && Array.isArray(bag[hash]) && bag[hash].length) return { words: bag[hash], preview: false, cached: true };
         const data = await throttle(async () => {
