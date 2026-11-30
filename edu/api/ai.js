@@ -34,21 +34,57 @@ const GRADE_SYS = 'Check English grammar for a Vietnamese learner. Reply JSON on
 
 /* Quét bài đọc: chọn từ như giáo viên IELTS bóc từ cho học viên band 6.0–7.5, không chọn từ phổ thông.
    Đổi nội dung prompt thì tăng PASSAGE_VERSION để cache cũ (Redis + máy người dùng) không trả lại kết quả cũ. */
-const PASSAGE_VERSION = 'ielts2';
-const PASSAGE_SYS = 'You are an experienced IELTS teacher in Vietnam picking vocabulary from a reading passage for students aiming at band 6.5-7.5. Always reply with one line of valid JSON, no markdown.';
+const PASSAGE_VERSION = 'ielts3';
+const PASSAGE_SYS = 'You are an experienced IELTS teacher in Vietnam picking vocabulary from a reading passage for students aiming at band 6.5-7.5. You only pick words that literally appear in the given passage. Always reply with one line of valid JSON, no markdown.';
+/* Không đặt từ ví dụ cụ thể trong prompt: gpt-4o-mini hay chép ví dụ vào kết quả dù đoạn không có (lỗi bản ielts2). */
 const PASSAGE_TASK = [
-    'Chọn đúng 10 mục từ vựng HỌC THUẬT đáng học nhất trong đoạn, như giáo viên IELTS bóc từ cho học viên.',
+    'Chọn từ 3 đến 10 mục từ vựng HỌC THUẬT đáng học nhất CÓ TRONG ĐOẠN, như giáo viên IELTS bóc từ cho học viên.',
     'ƯU TIÊN (theo thứ tự):',
-    '1. Collocation / cụm học thuật xuất hiện trong đoạn: "pose a threat to", "be attributed to", "a substantial proportion of", "adverse effects", "sustainable development".',
-    '2. Từ thuộc Academic Word List hoặc trình độ B2-C2: deteriorate, unprecedented, exacerbate, mitigate, phenomenon, consensus, inherent, subsequently, viable, allocate.',
-    '3. Thuật ngữ chủ đề hay gặp trong IELTS (môi trường, khoa học, giáo dục, đô thị, sức khỏe, công nghệ, kinh tế, lịch sử).',
+    '1. Collocation hoặc cụm học thuật 2-5 từ có trong đoạn (động từ + danh từ, tính từ + danh từ, cụm có giới từ cố định).',
+    '2. Từ thuộc Academic Word List hoặc trình độ B2-C2.',
+    '3. Thuật ngữ theo chủ đề của đoạn hay gặp trong IELTS.',
     '4. Từ dùng để paraphrase câu hỏi Reading hoặc nâng band Writing.',
-    'KHÔNG CHỌN: từ A1-B1 quen thuộc (people, important, problem, different, country, city, school, work, make, use, help, good, big, many, often, become, increase, change...), tên riêng, số, ngày tháng, mạo từ, giới từ hay đại từ đứng một mình.',
-    'Nếu đoạn đơn giản, vẫn chọn 10 mục khó nhất có trong đoạn, ưu tiên cụm hơn từ đơn.',
-    'QUY TẮC: "w" phải nằm NGUYÊN VĂN trong đoạn (giữ đúng dạng chữ, có thể là cụm 2-5 từ). Không trùng lặp. Sắp từ đáng học nhất lên trước.',
-    'Khóa: w = từ/cụm; t = n|v|adj|adv|phr; p = IPA dạng gốc; m = nghĩa tiếng Việt ngắn ĐÚNG NGỮ CẢNH đoạn; h = "≈ 1-2 từ đồng nghĩa học thuật | 1 collocation hay" (tiếng Anh, dưới 60 ký tự); s = số thứ tự câu chứa từ, bắt đầu từ 0.',
-    '{"w":[{"w":"","t":"n","p":"/ /","m":"","h":"≈ synonym | collocation","s":0}]}'
+    'KHÔNG CHỌN: từ A1-B1 quen thuộc, tên riêng (tổ chức, người, địa danh), số, ngày tháng, mạo từ, giới từ hay đại từ đứng một mình.',
+    'QUY TẮC BẮT BUỘC: "w" phải được CHÉP NGUYÊN VĂN từ đoạn, đúng từng chữ như trong đoạn. Không thêm, không đổi dạng, không lấy từ ngoài đoạn. Đoạn ngắn thì chọn ít mục hơn, không bịa cho đủ 10. Không trùng lặp. Sắp mục đáng học nhất lên trước.',
+    'Khóa: w = từ/cụm chép từ đoạn; t = n|v|adj|adv|phr; p = IPA; m = nghĩa tiếng Việt ngắn ĐÚNG NGỮ CẢNH đoạn; h = "≈ 1-2 từ đồng nghĩa học thuật | 1 collocation hay" (tiếng Anh, dưới 60 ký tự); s = số thứ tự câu chứa từ, bắt đầu từ 0.',
+    '{"w":[{"w":"","t":"","p":"","m":"","h":"","s":0}]}'
 ].join('\n');
+
+/* Chuẩn hóa để so khớp: chữ thường, nháy cong thành nháy thẳng, gộp khoảng trắng. */
+function passageNorm(value) {
+    return String(value || '').toLowerCase().replace(/[‘’ʼ`]/g, "'").replace(/[“”]/g, '"').replace(/[‐-—]/g, '-').replace(/\s+/g, ' ').trim();
+}
+
+/* Bỏ mục AI trả về mà không nằm nguyên văn trong đoạn (app không highlight được) và mục trùng. */
+function keepInPassage(content, text) {
+    try {
+        const match = String(content || '').match(/\{[\s\S]*\}/);
+        if (!match) return content;
+        const parsed = JSON.parse(match[0]);
+        const list = Array.isArray(parsed.w) ? parsed.w : (Array.isArray(parsed.words) ? parsed.words : []);
+        const source = String(text || '');
+        const seen = {};
+        const kept = [];
+        list.forEach((row) => {
+            const key = passageNorm(row && (row.w || row.word));
+            if (!key || seen[key]) return;
+            /* Tìm lại đúng chuỗi gốc trong đoạn (nháy cong/thẳng, gạch nối, xuống dòng đều khớp) để app highlight được. */
+            const pattern = key.split('').map((ch) => {
+                if (ch === "'") return "['‘’ʼ`]";
+                if (ch === '-') return '[-‐-—]';
+                if (ch === ' ') return '\\s+';
+                return ch.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+            }).join('');
+            const hit = source.match(new RegExp(pattern, 'i'));
+            if (!hit) return;
+            seen[key] = 1;
+            kept.push(Object.assign({}, row, { w: hit[0].replace(/\s+/g, ' ') }));
+        });
+        return JSON.stringify({ w: kept });
+    } catch (e) {
+        return content;
+    }
+}
 
 const buckets = new Map();
 
@@ -486,6 +522,7 @@ async function handleRequest(incoming, env, edge) {
         return json(502, { error: 'AI không trả về JSON hợp lệ.' }, extra);
     }
     if (content.length > 20000) content = content.slice(0, 20000);
+    if (passageTask) content = keepInPassage(content, clip(body.text, PASSAGE_CHARS));
     if (heldPassage && !passagePreview) {
         const words = passageWordCount(content);
         if (!words) await refund();
