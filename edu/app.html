@@ -7128,10 +7128,19 @@
                                 <AiPin onClick={fill} busy={busy} disabled={!String(d.questionOrWord || '').trim()} label="AI giải thích" />
                             </span>
                         ) : (
-                            <WordSuggest value={d.questionOrWord} autoFocus ariaLabel="Từ / cụm từ tiếng Anh"
-                                onChange={(v) => set('questionOrWord', v)} onPick={(e) => setD(x => Object.assign({}, x, fillFromDict(x, e)))}>
-                                <AiPin onClick={fill} busy={busy} disabled={!String(d.questionOrWord || '').trim()} label="AI điền" />
-                            </WordSuggest>
+                            <>
+                                <WordSuggest value={d.questionOrWord} autoFocus ariaLabel="Từ / cụm từ tiếng Anh"
+                                    onChange={(v) => set('questionOrWord', v)} onPick={(e) => setD(x => Object.assign({}, x, fillFromDict(x, e)))}>
+                                    <AiPin onClick={fill} busy={busy} disabled={!String(d.questionOrWord || '').trim()} label="AI điền" />
+                                </WordSuggest>
+                                {String(d.questionOrWord || '').trim() && (
+                                    <div className="word-say !p-0 !mt-1.5">
+                                        <button type="button" onClick={() => speak(String(d.questionOrWord).trim(), 0.7)} className="word-say-btn" aria-label={'Nghe ' + String(d.questionOrWord).trim()} title="Nghe phát âm"><Icon name="volume" size={13} /></button>
+                                        {d.ipa && <span className="word-ipa">{d.ipa}</span>}
+                                        {Sch.readingOf(d) && <span className="text-muted">· {Sch.readingOf(d)}</span>}
+                                    </div>
+                                )}
+                            </>
                         )}
                     </div>
                     {mcq ? (
@@ -7242,7 +7251,13 @@
                                             onChange={(e) => patch(x.key, { explanationOrExample: e.target.value })}
                                             onKeyDown={(e) => enterTo(e, nextRow)} />
                                     </div>
-                                    {x.ipa && !x.open && <p className="mt-1 text-xs text-muted">{x.ipa}</p>}
+                                    {x.questionOrWord.trim() && (
+                                        <div className="word-say !p-0 !mt-1.5">
+                                            <button type="button" onClick={() => speak(x.questionOrWord.trim(), 0.7)} className="word-say-btn" aria-label={'Nghe ' + x.questionOrWord.trim()} title="Nghe phát âm"><Icon name="volume" size={13} /></button>
+                                            {x.ipa && <span className="word-ipa">{x.ipa}</span>}
+                                            {Sch.readingOf(x) && <span className="text-muted">· {Sch.readingOf(x)}</span>}
+                                        </div>
+                                    )}
                                     {x.open && (
                                         <div className="mt-2 grid gap-2 md:grid-cols-[12rem_1fr]">
                                             <input className="field" value={x.ipa} maxLength={80} placeholder="IPA /…/" aria-label="IPA" onChange={(e) => patch(x.key, { ipa: e.target.value })} />

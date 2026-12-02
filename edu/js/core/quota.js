@@ -60,14 +60,15 @@
             EDU.Store.prefs.set(KEY, fresh);
             return fresh;
         }
+        const aiCredits = Math.max(0, Math.floor(Number(raw.aiCredits)) || 0);
         const fund = {
             code: cleanCode(raw.code),
             balance: 0,
             history: [],
             aiUsed: Math.max(0, Math.floor(Number(raw.aiUsed)) || 0),
             aiUnlocked: raw.aiUnlocked === true,
-            aiCredits: Math.max(0, Math.floor(Number(raw.aiCredits)) || 0),
-            aiLimit: Math.max(AI_FREE, Math.floor(Number(raw.aiLimit)) || AI_FREE),
+            aiCredits,
+            aiLimit: Math.max(AI_FREE + aiCredits, Math.floor(Number(raw.aiLimit)) || AI_FREE),
             scans: Math.max(0, Math.floor(Number(raw.scans)) || 0),
             scanGrant: Math.max(0, Math.floor(Number(raw.scanGrant)) || 0),
             proUntil: raw.proUntil === -1 ? -1 : Math.max(0, Math.floor(Number(raw.proUntil)) || 0)
@@ -199,6 +200,7 @@
             const n = Number(info[key]);
             if (Number.isFinite(n)) fund[key] = Math.max(0, Math.floor(n));
         });
+        fund.aiLimit = Math.max(AI_FREE + (fund.aiCredits || 0), fund.aiLimit || AI_FREE);
         if (info.proUntil != null && info.proUntil !== '') {
             const until = Number(info.proUntil);
             fund.proUntil = until === -1 ? -1 : (Number.isFinite(until) ? Math.max(0, Math.floor(until)) : 0);
@@ -382,7 +384,8 @@
             const fund = load();
             const until = Number(fund.proUntil);
             const pro = until === -1 || until > Date.now();
-            return pro || !!fund.aiUnlocked || (fund.aiUsed || 0) < AI_FREE;
+            const limit = Math.max(AI_FREE + (fund.aiCredits || 0), fund.aiLimit || AI_FREE);
+            return pro || !!fund.aiUnlocked || (fund.aiUsed || 0) < limit;
         },
         exportCode: () => encode(load()),
         importCode,
