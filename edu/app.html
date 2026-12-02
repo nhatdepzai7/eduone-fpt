@@ -1958,7 +1958,7 @@
             }, [pick]);
             const choose = (option, locked) => pickIdentity(option, locked, () => setPick(false));
             return (
-                <section className="card xmas-snow-card p-4 text-left sm:p-5" aria-label="Bản sắc hôm nay" ref={box}>
+                <section className="card xmas-snow-card xmas-card-holly p-4 text-left sm:p-5" aria-label="Bản sắc hôm nay" ref={box}>
                     <p className="text-xs font-semibold tracking-[0.14em] text-muted">BẢN SẮC</p>
                     <h2 className="mt-0.5">
                         <button type="button" onClick={() => setPick(v => !v)} aria-expanded={pick} aria-haspopup="dialog" onMouseDown={(e) => e.preventDefault()} className="identity-title text-left text-lg font-bold leading-tight text-ink sm:text-xl">{name}</button>
@@ -5744,12 +5744,20 @@
                 <svg className={'ck-buddy b-' + kind + ' mood-' + m + (still ? ' is-static' : '')} viewBox="0 0 120 100" aria-hidden="true" focusable="false">
                     <g className="pet-body">{PET_BASE[kind]}</g>
                     <g className="xmas-pet-scarf">
-                        <path d="M36 80 Q60 91 84 80 L82 87 Q60 97 38 87 Z" fill="#C81E1E" stroke="#7F1D1D" strokeWidth="1.6" strokeLinejoin="round" />
+                        <path d="M36 80 Q60 91 84 80 L82 87 Q60 97 38 87 Z" fill="#B91C1C" stroke="#7F1D1D" strokeWidth="1.6" strokeLinejoin="round" />
                         <path d="M47 84.5 L49 90.5 M60 86.5 L60 92.5 M72 84.5 L70 90.5" stroke="#F8B229" strokeWidth="1.8" strokeLinecap="round" />
-                        <path d="M68 85 L77 83 L80 96 L71 98 Z" fill="#B91C1C" stroke="#7F1D1D" strokeWidth="1.5" strokeLinejoin="round" />
+                        <path d="M68 85 L77 83 L80 96 L71 98 Z" fill="#991B1B" stroke="#7F1D1D" strokeWidth="1.5" strokeLinejoin="round" />
                         <path d="M70 92 L79 90" stroke="#F8B229" strokeWidth="1.8" strokeLinecap="round" />
                     </g>
-                    <g className="b-face"><g className="b-look"><PetMoodLayer a={a} mood={m} bare={bare} /></g><PetAccessoryLayer a={a} level={level} dim={m === 'sulking'} /></g>
+                    <g className="b-face">
+                        <g className="b-look"><PetMoodLayer a={a} mood={m} bare={bare} /></g>
+                        <PetAccessoryLayer a={a} level={level} dim={m === 'sulking'} />
+                        <g className="xmas-pet-hat" transform={'translate(60 ' + (a.hatY - 1) + ')'}>
+                            <path d="M-20 4 C-16 -16 6 -23 20 -10 C25 -5 27 0 24 4 C19 -1 14 -2 9 2 C4 5 -12 6 -20 4 Z" fill="#C81E2F" stroke="#6B111E" strokeWidth="1.6" strokeLinejoin="round" />
+                            <ellipse cx="0" cy="4.5" rx="22" ry="5.5" fill="#FFFFFF" stroke="#CBD8EA" strokeWidth="1.4" />
+                            <circle cx="25" cy="4.5" r="5" fill="#FFFFFF" stroke="#CBD8EA" strokeWidth="1.3" />
+                        </g>
+                    </g>
                 </svg>
             );
         };
@@ -6296,7 +6304,7 @@
             </span>
             );
         };
-        const ClockStudio = ({ photo, photoOk, tier, busy, onPick, onRemove, onCrop, onClose, sample, pet }) => {
+        const ClockStudio = ({ photo, photoOk, tier, busy, onPick, onRemove, onCrop, onClose, sample, pet, xmasCanRestore, onRestoreXmas }) => {
             const style = useClockStyle();
             const kind = resolveBuddy(style, tier);
             const shown = dimPhoto(photo, style.dim);
@@ -6360,6 +6368,11 @@
                             {photo && onCrop && (
                                 <button type="button" className="btn btn-secondary btn-sm" disabled={busy} onClick={onCrop} title="Cắt, căn và phóng to ảnh">
                                     <Icon name="crop" size={14} /> Cắt ảnh
+                                </button>
+                            )}
+                            {xmasCanRestore && onRestoreXmas && (
+                                <button type="button" className="btn btn-secondary btn-sm" disabled={busy} onClick={onRestoreXmas} title="Dùng lại ảnh nền Đêm Giáng Sinh mặc định">
+                                    Khôi phục nền Giáng Sinh
                                 </button>
                             )}
                             {photo && (
@@ -6486,11 +6499,22 @@
             const clockStyle = useClockStyle();
             const fundNow = useFund();
             const tierNow = skinOf(fundNow, useSkinPref());
+            const [xmasTick, setXmasTick] = useState(0);
+            const [xmasPhotoMode, setXmasPhotoMode] = useState(() => Store.prefs.get('xmasPhotoMode', 'default'));
+            useEffect(() => {
+                if (!window.FPassChristmas || !window.FPassChristmas.subscribe) return undefined;
+                return window.FPassChristmas.subscribe(() => setXmasTick(n => n + 1));
+            }, []);
+            const xmasOn = !!(window.FPassChristmas && window.FPassChristmas.isEnabled && window.FPassChristmas.isEnabled());
+            const xmasCfg = xmasOn && window.FPassChristmas.getConfig ? window.FPassChristmas.getConfig() : null;
+            const xmasUser = xmasOn && window.FPassChristmas.getUserPrefs ? window.FPassChristmas.getUserPrefs() : null;
+            const xmasBgAllowed = !!(xmasOn && (!xmasCfg || xmasCfg.seasonalBg !== false) && (!xmasUser || xmasUser.seasonalBg !== false));
+            const useXmasDefaultBg = xmasBgAllowed && xmasPhotoMode !== 'custom';
             /* Ảnh nền riêng là quyền lợi Obsidian: hết gói thì ảnh vẫn lưu trên máy nhưng tạm ẩn, lên gói lại là hiện. */
             const photoOk = obsidianOf(fundNow);
-            const photo = photoOk ? savedPhoto : null;
+            const photo = (!useXmasDefaultBg && photoOk) ? savedPhoto : null;
             const shown = dimPhoto(photo, clockStyle.dim);
-            const look = clockLook(clockStyle, tierNow, shown);
+            const look = clockLook(clockStyle, tierNow, useXmasDefaultBg ? { tone: 'dark', lum: 0.1 } : shown);
             const petNow = usePetNow();
             const [studio, setStudio] = useState(false);
             const [photoBusy, setPhotoBusy] = useState(false);
@@ -6503,11 +6527,17 @@
                     const baked = await bakeCrop(cropJob.src, crop, aspect);
                     try { savePhoto(Object.assign(baked, { orig: cropJob.src })); }
                     catch (e) { savePhoto(baked); }
+                    if (xmasBgAllowed) { Store.prefs.set('xmasPhotoMode', 'custom'); setXmasPhotoMode('custom'); }
                     setCropJob(null);
                     if (toast) toast(cropJob.isNew ? (dimPhoto(baked, clockStyle.dim).tone === 'dark' ? 'Đã đặt ảnh nền · chữ trắng cho dễ đọc' : 'Đã đặt ảnh nền · chữ đậm cho dễ đọc') : 'Đã cập nhật khung ảnh', 'success');
                 } catch (err) {
                     if (toast) toast((err && err.message) || 'Chưa lưu được ảnh.', 'error');
                 }
+            };
+            const restoreXmasBg = () => {
+                Store.prefs.set('xmasPhotoMode', 'default');
+                setXmasPhotoMode('default');
+                if (toast) toast('Đã khôi phục hình nền Đêm Giáng Sinh mặc định', 'success');
             };
             const pickPhoto = async (file) => {
                 if (!file) return;
@@ -6561,11 +6591,14 @@
             const petState = petNow.state;
             const petAction = () => (live ? onStart(false) : cardCount ? onStudyNow() : onAddFirst());
             const pet = petNow.enabled ? { kind: petNow.kind, mood: petState.mood, level: petNow.level, hearts: petState.hearts, message: petState.message, interactive: true, autoSay: true, onAction: petAction } : null;
-            const lightText = shown ? shown.tone === 'dark' : tierNow !== 'ivory';
+            const lightText = useXmasDefaultBg ? true : (shown ? shown.tone === 'dark' : tierNow !== 'ivory');
+            const cardStyle = useXmasDefaultBg
+                ? { backgroundImage: 'url("/public/christmas-bg.webp")' }
+                : (shown ? { backgroundImage: 'url("' + shown.src + '")', '--bg-dim': clockStyle.dim / 100 } : undefined);
             return (
                 <>
-                <section ref={cardRef} className={'cmd-card flex flex-col p-5 text-left sm:p-7' + (shown ? ' has-photo photo-' + shown.tone : '')} aria-label="Ca học hôm nay" onPointerMove={moveSpot}
-                    style={shown ? { backgroundImage: 'url("' + shown.src + '")', '--bg-dim': clockStyle.dim / 100 } : undefined}>
+                <section ref={cardRef} className={'cmd-card flex flex-col p-5 text-left sm:p-7' + (useXmasDefaultBg ? ' is-xmas-bg photo-dark' : (shown ? ' has-photo photo-' + shown.tone : ''))} aria-label="Ca học hôm nay" onPointerMove={moveSpot}
+                    style={cardStyle}>
                     <svg className="xmas-fairy-lights" viewBox="0 0 600 36" preserveAspectRatio="none" aria-hidden="true" focusable="false">
                         <path d="M0 4 Q75 24 150 6 Q225 24 300 6 Q375 24 450 6 Q525 24 600 4" fill="none" stroke="rgba(248,178,41,0.55)" strokeWidth="1.2" />
                         <g className="xmas-bulb-a">
@@ -6605,7 +6638,7 @@
                         </p>
                         {live ? (
                             <>
-                                <h2 className="mt-2 text-3xl font-extrabold leading-tight tracking-tight sm:text-4xl"><PetPerch pet={pet} light={lightText}>{late ? 'Vẫn kịp gỡ ca này' : 'Đến giờ học rồi'}</PetPerch></h2>
+                                <h2 className="mt-2 text-3xl font-extrabold leading-tight tracking-tight sm:text-4xl"><PetPerch pet={pet} light={lightText}><span className="xmas-title-hat">{late ? 'Vẫn kịp gỡ ca này' : 'Đến giờ học rồi'}</span></PetPerch></h2>
                                 <p className="mt-2 text-sm leading-6 text-indigo-100">
                                     {late
                                         ? 'Ca bắt đầu lúc ' + Plan.hhmmOf(startMin) + '. Học bù bản rút gọn ' + full + ' thẻ là xong ca.'
@@ -6613,7 +6646,7 @@
                                 </p>
                             </>
                         ) : (
-                            <p className="tnum mt-1 text-5xl font-semibold tracking-tight sm:text-6xl" role="timer" aria-live="off" aria-label={big}><ClockFace text={big} face={clockStyle.face} look={look} big pet={pet} /></p>
+                            <p className="tnum mt-1 text-5xl font-semibold tracking-tight sm:text-6xl" role="timer" aria-live="off" aria-label={big}><span className="xmas-title-hat"><ClockFace text={big} face={clockStyle.face} look={look} big pet={pet} /></span></p>
                         )}
                         {cur.kind === 'ALL_DONE' && firstSlot && <p className="mt-1 text-sm text-indigo-100">Ca đầu tiên ngày mai lúc {firstSlot.time}. Không nợ thẻ sang mai.</p>}
                         <div className="mt-6 lg:mt-auto lg:pt-6"><SlotPath slots={plan.slots} activeId={slot && slot.id} /></div>
@@ -6651,15 +6684,16 @@
                                             : 'Đến giờ, app gõ chuông và nháy tiêu đề tab để nhắc. Có thể treo tab cả ngày.'}
                         </p>
                         {/* Tóm tắt ngày: ghim đáy thẻ để cột trái cân với cột phải, không để mảng màu trống. */}
-                        <div className="mt-auto pt-5"><dl className="cmd-sum">
-                            <div><dt>Ca đã xong</dt><dd className="tnum">{slotsDone}/{activeSlots.length}</dd></div>
-                            <div><dt>Thẻ đã học hôm nay</dt><dd className="tnum">{cardsToday}</dd></div>
-                            <div><dt>Thẻ trong kho</dt><dd className="tnum">{cardCount}</dd></div>
+                        <div className="cmd-sum-wrap mt-auto pt-5"><dl className="cmd-sum">
+                            <div><span className="xmas-stat-ic" aria-hidden="true"><Icon name="book" size={20} stroke={1.7} /></span><div className="min-w-0"><dt>Ca đã xong</dt><dd className="tnum">{slotsDone}/{activeSlots.length}</dd></div></div>
+                            <div><span className="xmas-stat-ic" aria-hidden="true"><Icon name="layers" size={20} stroke={1.7} /></span><div className="min-w-0"><dt>Thẻ đã học hôm nay</dt><dd className="tnum">{cardsToday}</dd></div></div>
+                            <div><span className="xmas-stat-ic" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"><path d="M21 8v13H3V8"/><path d="M1 3h22v5H1z"/><path d="M10 12h4"/></svg></span><div className="min-w-0"><dt>Thẻ trong kho</dt><dd className="tnum">{cardCount}</dd></div></div>
                         </dl></div>
                     </div>
                 </section>
                 {studio && <ClockStudio photo={photo} photoOk={photoOk} tier={tierNow} busy={photoBusy} pet={petState} sample={big && /\d/.test(big) ? big : '12:34:56'} onPick={pickPhoto}
-                    onRemove={() => { savePhoto(null); if (toast) toast('Đã xóa ảnh, đồng hồ về nền mặc định', 'info'); }} onCrop={openCrop} onClose={() => setStudio(false)} />}
+                    xmasCanRestore={xmasBgAllowed && xmasPhotoMode === 'custom'} onRestoreXmas={restoreXmasBg}
+                    onRemove={() => { savePhoto(null); if (xmasBgAllowed) { Store.prefs.set('xmasPhotoMode', 'default'); setXmasPhotoMode('default'); } if (toast) toast('Đã xóa ảnh, đồng hồ về nền mặc định', 'info'); }} onCrop={openCrop} onClose={() => setStudio(false)} />}
                 {cropJob && <PhotoCropper src={cropJob.src} init={cropJob.init} aspect={cardAspect()} dim={clockStyle.dim} onCancel={() => setCropJob(null)} onSave={saveCrop} />}
                 </>
             );
@@ -6674,7 +6708,7 @@
             ];
             const n = steps.filter(s => s.done).length;
             return (
-                <section className="card h-full p-5" aria-label="Bắt đầu với FPass">
+                <section className="card xmas-snow-card xmas-snow-b h-full p-5" aria-label="Bắt đầu với FPass">
                     <div className="flex items-start justify-between gap-3">
                         <div>
                             <p className="text-xs font-semibold uppercase tracking-[0.14em] text-primary">Lần đầu dùng FPass?</p>
@@ -6683,7 +6717,7 @@
                         <button type="button" className="btn btn-ghost btn-sm -mr-2 text-muted" onClick={onHide}>Ẩn</button>
                     </div>
                     <div className="mt-3 flex items-center gap-3" aria-label={'Đã xong ' + n + ' trên 3 bước'}>
-                        <div className="h-2 flex-1 overflow-hidden rounded-full bg-surface2"><div className="h-full rounded-full bg-primary transition-all" style={{ width: (n / 3 * 100) + '%' }} /></div>
+                        <div className="h-2 flex-1 overflow-hidden rounded-full bg-surface2"><div className="xmas-candy-bar h-full rounded-full bg-primary transition-all" style={{ width: (n / 3 * 100) + '%' }} /></div>
                         <span className="tnum text-xs font-semibold text-ink2">{n}/3</span>
                     </div>
                     <ol className="mt-4 space-y-2">
@@ -6762,7 +6796,7 @@
             const p2 = (slot && slot.phase2_externalTask) || {};
             const perm = window.Notification ? Notification.permission : 'denied';
             return (
-                <section className="card sched-card xmas-snow-card p-4 scroll-mt-24 sm:p-5" aria-label="Lịch tuần" ref={editRef}>
+                <section className="card sched-card xmas-snow-card xmas-snow-b p-4 scroll-mt-24 sm:p-5" aria-label="Lịch tuần" ref={editRef}>
                     <p className="text-xs font-semibold uppercase tracking-[0.14em] text-muted">Lịch học</p>
                     <div className="my-2 grid grid-cols-7 gap-1 text-center text-xs" aria-label="Ngày trong tuần">
                         {Plan.WEEK.map(k => (

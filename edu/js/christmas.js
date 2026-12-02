@@ -79,9 +79,15 @@
         }
     }
 
-    /* SVG tuyết đọng bất đối xứng tự nhiên (4-10px, có điểm nhô nhẹ & highlight) + nhánh lá thông tối giản */
-    var SNOW_CAP_SVG = "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 360 16' preserveAspectRatio='none'%3E%3Cpath d='M0 6 C22 1 42 12 68 7 C92 2 118 14 148 7 C176 1 206 11 236 6 C264 1 288 13 318 7 C338 3 350 8 360 5 L360 0 L0 0 Z' fill='%23FAFCFF'/%3E%3Cpath d='M0 3 C40 0 90 4 150 2 C210 0 280 4 360 2 L360 0 L0 0 Z' fill='%23FFFFFF'/%3E%3C/svg%3E\")";
-    var HOLLY_SVG = "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 24'%3E%3Cpath d='M13 12 C8 5 2 6 1 11 C4 11 6 13 8 15 C10 14 12 13 13 12 Z' fill='%2324543F' stroke='%23174D3B' stroke-width='1'/%3E%3Cpath d='M14 11 C17 4 24 4 27 8 C23 9 21 12 20 15 C17 14 15 13 14 11 Z' fill='%232D6A4F' stroke='%23174D3B' stroke-width='1'/%3E%3Ccircle cx='12.5' cy='12.5' r='2.9' fill='%23A51D2D'/%3E%3Ccircle cx='17' cy='13.5' r='2.7' fill='%23B72D40'/%3E%3Ccircle cx='14.5' cy='16.5' r='2.6' fill='%23C81E1E'/%3E%3Ccircle cx='11.7' cy='11.6' r='0.9' fill='%23FFE4AA'/%3E%3C/svg%3E\")";
+    /* ===== V3 VOLUMETRIC 3D SVG ASSETS (Sculpted Snow Caps, Plush Santa Hat, Holly Sprig, Snowflake) ===== */
+    var SNOW_FULL_A = "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 22' preserveAspectRatio='none'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0%25' stop-color='%23FFFFFF'/%3E%3Cstop offset='68%25' stop-color='%23F1F6FC'/%3E%3Cstop offset='100%25' stop-color='%23CBD8EA'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M0 10 C18 2 42 1 64 7 C82 12 96 18 114 11 C134 3 158 2 184 9 C204 14 218 20 238 11 C258 2 284 1 312 8 C332 13 348 19 368 10 C382 4 392 5 400 9 L400 2 C390 0 10 0 0 2 Z' fill='url(%23g)'/%3E%3Cpath d='M6 5 C34 1 62 2 88 7 C118 2 152 1 186 6 C220 2 260 1 304 6 C340 2 372 2 394 5' fill='none' stroke='%23FFFFFF' stroke-width='2.2' stroke-linecap='round' opacity='.95'/%3E%3C/svg%3E\")";
+    var SNOW_FULL_B = "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 22' preserveAspectRatio='none'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0%25' stop-color='%23FFFFFF'/%3E%3Cstop offset='68%25' stop-color='%23F1F6FC'/%3E%3Cstop offset='100%25' stop-color='%23CBD8EA'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M0 8 C24 1 48 16 74 10 C98 4 122 2 148 11 C170 18 190 9 216 6 C244 2 270 17 296 10 C320 3 346 2 374 10 C386 13 394 11 400 8 L400 2 C390 0 10 0 0 2 Z' fill='url(%23g)'/%3E%3Cpath d='M8 5 C44 1 82 3 120 6 C164 1 214 2 256 6 C300 2 346 1 392 5' fill='none' stroke='%23FFFFFF' stroke-width='2.2' stroke-linecap='round' opacity='.95'/%3E%3C/svg%3E\")";
+    var SNOW_BUTTON = "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 220 18' preserveAspectRatio='none'%3E%3Cdefs%3E%3ClinearGradient id='b' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0%25' stop-color='%23FFFFFF'/%3E%3Cstop offset='72%25' stop-color='%23EEF4FC'/%3E%3Cstop offset='100%25' stop-color='%23C6D6EA'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M2 12 C12 2 34 1 56 6 C72 10 86 15 104 9 C122 3 144 3 166 9 C182 13 196 10 206 12 C196 16 178 15 158 12 C136 9 116 16 92 14 C68 12 44 16 20 14 C10 13 4 14 2 12 Z' fill='url(%23b)'/%3E%3Cpath d='M12 6 C36 2 62 3 88 7 C116 3 144 3 176 7' fill='none' stroke='%23FFFFFF' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E\")";
+    var SNOW_CORNER = "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 96 16' preserveAspectRatio='none'%3E%3Cdefs%3E%3ClinearGradient id='c' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0%25' stop-color='%23FFFFFF'/%3E%3Cstop offset='75%25' stop-color='%23ECF2FA'/%3E%3Cstop offset='100%25' stop-color='%23C8D7EA'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M2 11 C12 2 34 1 58 6 C72 9 84 10 92 12 C80 15 62 13 42 14 C24 15 10 14 2 11 Z' fill='url(%23c)'/%3E%3C/svg%3E\")";
+    var SNOW_MINI = "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 12'%3E%3Cpath d='M3 9 C8 2 20 1 32 5 C36 7 38 9 37 10 C30 11 22 9 14 10 C8 11 4 10 3 9 Z' fill='%23FFFFFF' stroke='%23CBD8EA' stroke-width='.7'/%3E%3C/svg%3E\")";
+    var HOLLY_SVG = "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 30'%3E%3Cpath d='M16 15 C11 6 3 5 1 11 C4 12 6 15 9 18 C12 17 14 16 16 15 Z' fill='%231B5E3F' stroke='%230F3D27' stroke-width='1.1'/%3E%3Cpath d='M17 13 C21 4 30 4 35 9 C30 11 27 15 26 19 C22 17 19 15 17 13 Z' fill='%23247A4F' stroke='%230F3D27' stroke-width='1.1'/%3E%3Cpath d='M16 15 C18 20 22 25 27 27 C24 23 23 19 23 16 Z' fill='%23166534' opacity='.9'/%3E%3Ccircle cx='15.5' cy='15.5' r='3.6' fill='%23DC2626' stroke='%237F1D1D' stroke-width='.8'/%3E%3Ccircle cx='21' cy='16.5' r='3.3' fill='%23B91C1C' stroke='%237F1D1D' stroke-width='.8'/%3E%3Ccircle cx='18' cy='20.2' r='3.2' fill='%23EF4444' stroke='%237F1D1D' stroke-width='.8'/%3E%3Ccircle cx='14.4' cy='14.3' r='1.1' fill='%23FFE4E6'/%3E%3Ccircle cx='20' cy='15.4' r='.9' fill='%23FFE4E6'/%3E%3C/svg%3E\")";
+    var SANTA_HAT_SVG = "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 52'%3E%3Cdefs%3E%3ClinearGradient id='r' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%23D62839'/%3E%3Cstop offset='55%25' stop-color='%23A51D2D'/%3E%3Cstop offset='100%25' stop-color='%236B111E'/%3E%3C/linearGradient%3E%3ClinearGradient id='f' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0%25' stop-color='%23FFFFFF'/%3E%3Cstop offset='100%25' stop-color='%23D8E3F0'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M12 36 C16 14 34 6 50 18 C54 21 56 26 54 30 C49 24 44 23 39 27 C34 31 32 35 32 37 Z' fill='url(%23r)' stroke='%235B0E18' stroke-width='1.2'/%3E%3Cpath d='M17 28 C23 15 35 12 45 18' fill='none' stroke='%23FF8FA3' stroke-width='1.6' stroke-linecap='round' opacity='.35'/%3E%3Cpath d='M7 38 C7 33 15 30 28 31 C40 32 47 35 46 40 C45 45 36 46 25 45 C13 44 7 42 7 38 Z' fill='url(%23f)' stroke='%23C2D1E3' stroke-width='1'/%3E%3Ccircle cx='55' cy='31' r='6.5' fill='url(%23f)' stroke='%23C2D1E3' stroke-width='1'/%3E%3Ccircle cx='53.5' cy='29' r='2' fill='%23FFFFFF' opacity='.9'/%3E%3C/svg%3E\")";
+    var FLAKE_SVG = "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23FFFFFF' stroke-width='1.8' stroke-linecap='round'%3E%3Cpath d='M12 2v20M2 12h20M4.9 4.9l14.2 14.2M19.1 4.9L4.9 19.1'/%3E%3Cpath d='M10 4l2 2 2-2M10 20l2-2 2 2M4 10l2 2-2 2M20 10l-2 2 2 2'/%3E%3C/svg%3E\")";
 
     function injectStyles() {
         if (document.getElementById(STYLE_ID)) return;
@@ -94,7 +100,7 @@
             '  --xmas-frost: #E8EFF8;',
             '  --xmas-mist: #DCE6F1;',
             '  --xmas-burgundy: #A51D2D;',
-            '  --xmas-burgundy-hover: #881523;',
+            '  --xmas-burgundy-hover: #801B2C;',
             '  --xmas-pine: #24543F;',
             '  --xmas-gold: #D6B46A;',
             '  --xmas-ivory: #FFF7E8;',
@@ -156,38 +162,37 @@
             'html.fpass-xmas.xmas-minimal .xmas-bokeh, html.fpass-xmas.xmas-focus .xmas-bokeh { display: none; }',
 
             /* =========================================================================
-               3. TOP HEADER — FROSTED GLASS, GARLAND & LOGO HOVER SPARKLE
+               3. TOP HEADER — FROSTED GLASS, RICHER GARLAND & LOGO SPARKLE
                ========================================================================= */
             'html.fpass-xmas header.sticky {',
             '  background: rgba(250, 252, 255, .86) !important;',
             '  backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);',
-            '  border-bottom: 1px solid rgba(214, 180, 106, .34) !important;',
+            '  border-bottom: 1px solid rgba(214, 180, 106, .38) !important;',
             '}',
             'html.fpass-xmas .app-root[data-tier="obsidian"] header.sticky {',
             '  background: rgba(8, 15, 28, .88) !important;',
-            '  border-bottom: 1px solid rgba(231, 199, 128, .26) !important;',
+            '  border-bottom: 1px solid rgba(231, 199, 128, .3) !important;',
             '}',
             '#' + GARLAND_ID + ' {',
-            '  position: absolute; left: 0; right: 0; bottom: -11px; width: 100%; height: 14px;',
+            '  position: absolute; left: 0; right: 0; bottom: -14px; width: 100%; height: 18px;',
             '  pointer-events: none !important; z-index: 48; overflow: visible;',
             '}',
             'html.fpass-xmas.xmas-no-lights #' + GARLAND_ID + ', html.fpass-xmas.xmas-focus #' + GARLAND_ID + ' { display: none !important; }',
             '@media (max-width: 639px) { #' + GARLAND_ID + ' .xmas-g-desk { display: none; } }',
-            'html.fpass-xmas .xmas-g-a { animation: xmasTwinkle 3.4s ease-in-out infinite; }',
-            'html.fpass-xmas .xmas-g-b { animation: xmasTwinkle 3.4s ease-in-out 1.7s infinite; }',
-            '@keyframes xmasTwinkle { 0%, 100% { opacity: 1; } 50% { opacity: .48; } }',
-            /* Logo FPass Noel: giữ nguyên tỷ lệ, ánh sáng nhẹ trên quả bông khi hover */
-            'html.fpass-xmas img[data-fpass-noel="1"] { transition: filter .2s ease, transform .2s ease; }',
-            'html.fpass-xmas img[data-fpass-noel="1"]:hover { filter: drop-shadow(0 0 8px rgba(255, 228, 170, .75)); }',
+            'html.fpass-xmas .xmas-g-a { animation: xmasTwinkle 3.2s ease-in-out infinite; }',
+            'html.fpass-xmas .xmas-g-b { animation: xmasTwinkle 3.2s ease-in-out 1.6s infinite; }',
+            '@keyframes xmasTwinkle { 0%, 100% { opacity: 1; } 50% { opacity: .52; } }',
+            'html.fpass-xmas img[data-fpass-noel="1"] { transition: filter .2s ease; }',
+            'html.fpass-xmas img[data-fpass-noel="1"]:hover { filter: drop-shadow(0 0 8px rgba(255, 228, 170, .78)); }',
 
             /* =========================================================================
-               4. OBSIDIAN BLACK & GOLD CHRISTMAS BADGE (One-time light sweep)
+               4. OBSIDIAN BLACK & GOLD CHRISTMAS BADGE
                ========================================================================= */
             'html.fpass-xmas .ob-chip {',
             '  position: relative; overflow: hidden;',
             '  background: linear-gradient(135deg, #0D1524 0%, #172231 100%) !important;',
             '  color: #FFE4AA !important;',
-            '  box-shadow: inset 0 0 0 1px rgba(231, 199, 128, .55), 0 4px 14px -6px rgba(231, 199, 128, .45) !important;',
+            '  box-shadow: inset 0 0 0 1px rgba(231, 199, 128, .58), 0 4px 14px -6px rgba(231, 199, 128, .45) !important;',
             '}',
             'html.fpass-xmas .ob-chip svg { color: #E7C780 !important; }',
             'html.fpass-xmas .ob-chip::after {',
@@ -212,12 +217,12 @@
             '              radial-gradient(620px 320px at 45% 0%, rgba(165, 29, 45, .07) 0%, rgba(165, 29, 45, 0) 60%);',
             '}',
             'html.fpass-xmas .cta-main {',
-            '  background: linear-gradient(135deg, #A51D2D 0%, #881523 100%);',
-            '  box-shadow: 0 10px 24px -10px rgba(165, 29, 45, .52), 0 0 0 1px rgba(214, 180, 106, .35) inset;',
+            '  background: linear-gradient(180deg, #A52A3C 0%, #801B2C 100%);',
+            '  box-shadow: 0 10px 24px -10px rgba(128, 27, 44, .58), 0 0 0 1px rgba(243, 211, 140, .4) inset;',
             '}',
 
             /* =========================================================================
-               6. CHRISTMAS CARD SYSTEM — LAYERED DEPTH + NATURAL SNOW CAP
+               6. CHRISTMAS CARD SYSTEM — VOLUMETRIC 3D SNOW CAPS & CORNER ACCENTS
                ========================================================================= */
             'html.fpass-xmas .app-root:not([data-tier="obsidian"]) .card {',
             '  background: var(--xmas-snow); border-color: var(--xmas-mist);',
@@ -228,59 +233,140 @@
             '}',
             'html.fpass-xmas:not(.xmas-no-snowcaps) .xmas-snow-card { position: relative; overflow: visible !important; }',
             'html.fpass-xmas:not(.xmas-no-snowcaps) .xmas-snow-card::before {',
-            '  content: ""; position: absolute; left: 10px; right: 10px; top: -4px; height: 11px;',
-            '  background-image: ' + SNOW_CAP_SVG + '; background-size: 100% 100%; background-repeat: no-repeat;',
-            '  filter: drop-shadow(0 2px 3px rgba(100, 116, 139, .18));',
-            '  pointer-events: none; z-index: 6; border-radius: 999px 999px 0 0;',
+            '  content: ""; position: absolute; left: 6px; right: 6px; top: -5px; height: 15px;',
+            '  background-image: ' + SNOW_FULL_A + '; background-size: 100% 100%; background-repeat: no-repeat;',
+            '  filter: drop-shadow(0 3px 4px rgba(15, 23, 42, .2));',
+            '  pointer-events: none; z-index: 6;',
+            '}',
+            'html.fpass-xmas:not(.xmas-no-snowcaps) .xmas-snow-card.xmas-snow-b::before {',
+            '  background-image: ' + SNOW_FULL_B + ';',
+            '}',
+            'html.fpass-xmas:not(.xmas-minimal) .xmas-card-holly::after {',
+            '  content: ""; position: absolute; top: -10px; right: 10px; width: 30px; height: 25px;',
+            '  background-image: ' + HOLLY_SVG + '; background-size: contain; background-repeat: no-repeat;',
+            '  pointer-events: none; z-index: 7; filter: drop-shadow(0 2px 4px rgba(15, 23, 42, .28));',
             '}',
             'html.fpass-xmas .xmas-holly-btn { position: relative; overflow: visible !important; }',
             'html.fpass-xmas:not(.xmas-minimal) .xmas-holly-btn::after {',
-            '  content: ""; position: absolute; top: -9px; right: -8px; width: 23px; height: 20px;',
+            '  content: ""; position: absolute; top: -10px; right: -8px; width: 26px; height: 22px;',
             '  background-image: ' + HOLLY_SVG + '; background-size: contain; background-repeat: no-repeat;',
-            '  pointer-events: none; filter: drop-shadow(0 2px 3px rgba(15, 23, 42, .22));',
+            '  pointer-events: none; z-index: 5; filter: drop-shadow(0 2px 3px rgba(15, 23, 42, .28));',
             '}',
 
             /* =========================================================================
-               7. PET WINTER WONDERLAND & READABILITY PROTECTION
+               7. PET CARD — CHRISTMAS BACKGROUND, LOCALIZED SCRIM, SANTA HAT ON TITLE,
+                  PRIMARY BURGUNDY SNOW BUTTON, WARM IVORY BUTTON, CREAM PET BUBBLE,
+                  ORNAMENT TIMELINE & FROSTED WINTER GLASS STATS PANEL
                ========================================================================= */
-            /* Eco Default Seasonal Background (chỉ áp khi user KHÔNG dùng ảnh nền riêng .has-photo) */
-            'html.fpass-xmas:not(.xmas-no-bg) .app-root:not([data-tier="obsidian"]) .cmd-card:not(.has-photo) {',
-            '  background: radial-gradient(520px 260px at 85% 15%, rgba(255, 247, 232, .22) 0%, rgba(255, 247, 232, 0) 65%),',
-            '              linear-gradient(140deg, #173F30 0%, #24543F 50%, #7C1927 100%);',
-            '  box-shadow: 0 24px 44px -22px rgba(23, 63, 48, .55), 0 0 0 1px rgba(214, 180, 106, .4) inset;',
+            /* Ảnh nền Giáng Sinh mặc định + Scrim cục bộ bảo vệ chữ mà không làm tối ảnh */
+            'html.fpass-xmas .cmd-card.is-xmas-bg {',
+            '  background-size: cover !important; background-position: center 54% !important; background-repeat: no-repeat !important;',
+            '  box-shadow: 0 24px 48px -18px rgba(8, 15, 28, .65), 0 0 0 1px rgba(243, 211, 140, .38) inset !important;',
             '}',
-            /* Obsidian Default Seasonal Background — Cozy Midnight Study Room */
-            'html.fpass-xmas:not(.xmas-no-bg) .app-root[data-tier="obsidian"] .cmd-card:not(.has-photo) {',
-            '  background: radial-gradient(480px 240px at 82% 18%, rgba(255, 228, 170, .14) 0%, rgba(255, 228, 170, 0) 62%),',
-            '              linear-gradient(145deg, #080F1C 0%, #101E2E 52%, #174D3B 100%);',
-            '  box-shadow: 0 24px 48px -20px rgba(0, 0, 0, .75), 0 0 0 1px rgba(231, 199, 128, .32) inset;',
+            'html.fpass-xmas .cmd-card.is-xmas-bg::before {',
+            '  content: ""; position: absolute; inset: 0; pointer-events: none; z-index: 1;',
+            '  background: linear-gradient(180deg, rgba(8, 15, 28, .62) 0%, rgba(8, 15, 28, .28) 28%, rgba(8, 15, 28, .06) 52%, rgba(8, 15, 28, .44) 82%, rgba(8, 15, 28, .68) 100%);',
             '}',
-            /* Readability protection: nút CTA trên FocusCard luôn tương phản cao WCAG AA+ */
+            'html.fpass-xmas .cmd-card.is-xmas-bg h2, html.fpass-xmas .cmd-card.is-xmas-bg .slot-time, html.fpass-xmas .cmd-card.is-xmas-bg .slot-name {',
+            '  text-shadow: 0 2px 10px rgba(8, 15, 28, .82);',
+            '}',
+            'html.fpass-xmas .cmd-card.is-xmas-bg .cmd-pill { background: rgba(10, 18, 32, .56); border: 1px solid rgba(255, 244, 225, .22); backdrop-filter: blur(6px); }',
+
+            /* Mũ Noel nhung đỏ gắn lên chữ cái đầu tiên của tiêu đề chính (SantaHatDecoration) */
+            '.xmas-title-hat { position: relative; display: inline-block; }',
+            'html.fpass-xmas .xmas-title-hat::before {',
+            '  content: ""; position: absolute; left: -0.34em; top: -0.44em; width: 0.96em; height: 0.78em;',
+            '  background-image: ' + SANTA_HAT_SVG + '; background-size: contain; background-repeat: no-repeat;',
+            '  transform: rotate(-22deg); pointer-events: none; z-index: 12;',
+            '  filter: drop-shadow(0 3px 5px rgba(8, 15, 28, .45));',
+            '}',
+
+            /* Nút chính "Học đủ ca" — Christmas Burgundy Primary Button + Snow Cap + Holly */
             'html.fpass-xmas .cmd-go {',
-            '  background: #FAFCFF !important; color: #172033 !important;',
-            '  box-shadow: 0 8px 20px -10px rgba(0, 0, 0, .55), 0 0 0 1px rgba(214, 180, 106, .35) inset;',
-            '  transition: transform .18s ease, box-shadow .18s ease;',
+            '  position: relative; overflow: visible !important; border-radius: 999px !important;',
+            '  background: linear-gradient(180deg, #A52A3C 0%, #801B2C 100%) !important;',
+            '  color: #FFF9F0 !important;',
+            '  border: 1px solid rgba(243, 211, 140, .68) !important;',
+            '  box-shadow: 0 10px 24px -8px rgba(128, 27, 44, .75), 0 0 16px -6px rgba(248, 178, 41, .45), inset 0 1px 0 rgba(255, 244, 225, .28) !important;',
+            '  transition: transform .18s ease, box-shadow .18s ease, filter .18s ease;',
             '}',
-            'html.fpass-xmas .cmd-go:hover { transform: translateY(-1.5px); }',
-            'html.fpass-xmas .cmd-go:active { transform: scale(0.98); }',
-            'html.fpass-xmas .app-root[data-tier="obsidian"] .cmd-go { background: #E7C780 !important; color: #080F1C !important; }',
-            'html.fpass-xmas .btn-primary { transition: transform .18s ease, box-shadow .18s ease, background-color .18s ease; }',
-            'html.fpass-xmas .btn-primary:hover { transform: translateY(-1px); }',
-            'html.fpass-xmas .btn-primary:active { transform: scale(0.98); }',
-            /* Dây đèn ấm trong FocusCard */
+            'html.fpass-xmas .cmd-go:hover { transform: translateY(-1.5px); filter: brightness(1.07); box-shadow: 0 14px 28px -8px rgba(128, 27, 44, .85), 0 0 22px -4px rgba(248, 178, 41, .55) !important; }',
+            'html.fpass-xmas .cmd-go:active { transform: translateY(0) scale(0.98); }',
+            'html.fpass-xmas:not(.xmas-no-snowcaps) .cmd-go::before {',
+            '  content: ""; position: absolute; left: 8px; right: 26px; top: -6px; height: 11px;',
+            '  background-image: ' + SNOW_BUTTON + '; background-size: 100% 100%; background-repeat: no-repeat;',
+            '  pointer-events: none; z-index: 4; filter: drop-shadow(0 2px 3px rgba(15, 23, 42, .3));',
+            '}',
+            'html.fpass-xmas:not(.xmas-minimal) .cmd-go::after {',
+            '  content: ""; position: absolute; top: -11px; right: -4px; width: 30px; height: 25px;',
+            '  background-image: ' + HOLLY_SVG + '; background-size: contain; background-repeat: no-repeat;',
+            '  pointer-events: none; z-index: 5; filter: drop-shadow(0 2px 4px rgba(8, 15, 28, .4));',
+            '}',
+
+            /* Nút phụ "Chạm đáy 30s" — Warm Ivory Button + Corner Snow */
+            'html.fpass-xmas .cmd-alt {',
+            '  position: relative; overflow: visible !important; border-radius: 999px !important;',
+            '  background: linear-gradient(180deg, #FFF4E1 0%, #E9C9A5 100%) !important;',
+            '  color: #432A22 !important; border: 1px solid rgba(255, 250, 240, .85) !important;',
+            '  box-shadow: 0 8px 20px -8px rgba(15, 23, 42, .45), inset 0 1px 0 #FFFFFF !important;',
+            '  transition: transform .18s ease, filter .18s ease;',
+            '}',
+            'html.fpass-xmas .cmd-alt:hover { transform: translateY(-1.5px); filter: brightness(1.03); }',
+            'html.fpass-xmas .cmd-alt:active { transform: scale(0.98); }',
+            'html.fpass-xmas:not(.xmas-no-snowcaps) .cmd-alt::before {',
+            '  content: ""; position: absolute; left: 10px; top: -5px; width: 52px; height: 9px;',
+            '  background-image: ' + SNOW_CORNER + '; background-size: 100% 100%; background-repeat: no-repeat;',
+            '  pointer-events: none; z-index: 4; filter: drop-shadow(0 1px 2px rgba(15, 23, 42, .22));',
+            '}',
+
+            /* Bong bóng hội thoại Pet — Warm Cream Christmas Bubble + Snowflake + Coral Hearts */
+            'html.fpass-xmas .ck-pet-say {',
+            '  background: linear-gradient(180deg, #FFFDF8 0%, #F4E3CA 100%) !important;',
+            '  color: #2C1D16 !important; border: 1px solid rgba(255, 255, 255, .9) !important;',
+            '  box-shadow: 0 12px 28px -8px rgba(8, 15, 28, .48), 0 0 0 1px rgba(214, 180, 106, .35) !important;',
+            '  overflow: visible !important;',
+            '}',
+            'html.fpass-xmas .ck-pet-say::before { background: #F6E9D5 !important; border-color: rgba(214, 180, 106, .35) !important; }',
+            'html.fpass-xmas .ck-pet-say::after {',
+            '  content: ""; position: absolute; top: -8px; right: -7px; width: 20px; height: 20px;',
+            '  background-image: ' + FLAKE_SVG + '; background-size: contain; background-repeat: no-repeat;',
+            '  pointer-events: none; filter: drop-shadow(0 1px 3px rgba(8, 15, 28, .45));',
+            '}',
+            'html.fpass-xmas .ck-pet-say svg path { fill: #E5484D; }',
+
+            /* Thanh thống kê cuối Pet Card — Frosted Winter Glass + Volumetric Snow Cap + Champagne Icons */
+            'html.fpass-xmas .cmd-sum-wrap { position: relative; }',
+            'html.fpass-xmas .cmd-sum {',
+            '  background: rgba(20, 29, 48, .64) !important;',
+            '  backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);',
+            '  border: 1px solid rgba(255, 244, 225, .28) !important;',
+            '  border-radius: 18px !important; gap: 0 !important;',
+            '  box-shadow: 0 12px 28px -12px rgba(8, 15, 28, .65) !important;',
+            '}',
+            'html.fpass-xmas .cmd-sum > div { background: transparent !important; display: flex; align-items: center; gap: 10px; padding: 13px 14px !important; }',
+            'html.fpass-xmas .cmd-sum > div + div { border-left: 1px solid rgba(255, 244, 225, .16); }',
+            'html.fpass-xmas:not(.xmas-no-snowcaps) .cmd-sum-wrap::before {',
+            '  content: ""; position: absolute; left: 4px; right: 4px; top: -6px; height: 15px;',
+            '  background-image: ' + SNOW_FULL_A + '; background-size: 100% 100%; background-repeat: no-repeat;',
+            '  pointer-events: none; z-index: 8; filter: drop-shadow(0 3px 4px rgba(8, 15, 28, .35));',
+            '}',
+            '.xmas-stat-ic { display: none; }',
+            'html.fpass-xmas .xmas-stat-ic { display: inline-flex; color: #E7C780; flex-shrink: 0; opacity: .92; }',
+            '@media (max-width: 440px) { html.fpass-xmas .xmas-stat-ic { display: none; } html.fpass-xmas .cmd-sum > div { padding: 10px 8px !important; } }',
+
+            /* Dây đèn ấm trong FocusCard + Phụ kiện Pet (Mũ Noel & Khăn quàng đỏ) */
             '.xmas-fairy-lights { display: none; }',
             'html.fpass-xmas:not(.xmas-no-lights):not(.xmas-focus) .xmas-fairy-lights {',
-            '  display: block; position: absolute; top: 0; left: 0; right: 0; height: 34px;',
-            '  width: 100%; pointer-events: none; z-index: 8; opacity: .9;',
+            '  display: block; position: absolute; top: 0; left: 0; right: 0; height: 38px;',
+            '  width: 100%; pointer-events: none; z-index: 8; opacity: .95;',
             '}',
             'html.fpass-xmas .xmas-bulb-a { animation: xmasTwinkle 2.8s ease-in-out infinite; }',
             'html.fpass-xmas .xmas-bulb-b { animation: xmasTwinkle 2.8s ease-in-out 1.4s infinite; }',
-            /* Phụ kiện Pet (khăn quàng đỏ) */
-            '.xmas-pet-scarf { display: none; }',
-            'html.fpass-xmas:not(.xmas-no-pet) .xmas-pet-scarf { display: inline; }',
+            '.xmas-pet-scarf, .xmas-pet-hat { display: none; }',
+            'html.fpass-xmas:not(.xmas-no-pet) .xmas-pet-scarf, html.fpass-xmas:not(.xmas-no-pet) .xmas-pet-hat { display: inline; }',
 
             /* =========================================================================
-               8. CANDY CANE PROGRESS BAR & 3-SLOT LEARNING TIMELINE
+               8. CANDY CANE PROGRESS BAR & CHRISTMAS ORNAMENTS TIMELINE
                ========================================================================= */
             'html.fpass-xmas .xmas-candy-bar {',
             '  background: repeating-linear-gradient(-45deg, #A51D2D 0px, #A51D2D 6px, #FFF7E8 6px, #FFF7E8 11px) !important;',
@@ -290,20 +376,36 @@
             'html.fpass-xmas .app-root[data-tier="obsidian"] .xmas-candy-bar {',
             '  background: repeating-linear-gradient(-45deg, #B72D40 0px, #B72D40 6px, #E7C780 6px, #E7C780 11px) !important;',
             '}',
-            /* Animation sọc chỉ chạy ngắn khi tiến trình mới cập nhật, không chạy liên tục cả ngày */
             'html.fpass-xmas .xmas-candy-bar.is-moving { animation: xmasCandy 1.4s linear 2; }',
             '@keyframes xmasCandy { from { background-position: 0 0; } to { background-position: 24px 0; } }',
-            /* Timeline 3 ca học */
-            'html.fpass-xmas .slot-node:not(.is-done):not(.is-now) .slot-dot {',
-            '  background: rgba(232, 239, 248, .18); color: #E8EFF8; box-shadow: 0 0 0 2px rgba(232, 239, 248, .25);',
+            /* Timeline 3 ca học — Quả châu Giáng Sinh tối giản + tuyết nhỏ + đường nối ánh sáng */
+            'html.fpass-xmas .slot-path::before {',
+            '  height: 2px !important;',
+            '  background: linear-gradient(90deg, rgba(231, 199, 128, .85) 0%, rgba(255, 228, 170, .9) 50%, rgba(255, 255, 255, .42) 100%) !important;',
+            '  box-shadow: 0 0 8px rgba(255, 228, 170, .45);',
+            '}',
+            'html.fpass-xmas .slot-dot { position: relative; overflow: visible !important; }',
+            'html.fpass-xmas:not(.xmas-no-snowcaps) .slot-node:not(.is-off) .slot-dot::after {',
+            '  content: ""; position: absolute; left: 4px; right: 4px; top: -4px; height: 8px;',
+            '  background-image: ' + SNOW_MINI + '; background-size: 100% 100%; background-repeat: no-repeat;',
+            '  pointer-events: none;',
             '}',
             'html.fpass-xmas .slot-node.is-now .slot-dot {',
-            '  background: #FFF7E8; color: #A51D2D; box-shadow: 0 0 0 3px rgba(214, 180, 106, .75);',
+            '  background: radial-gradient(circle at 35% 30%, #243B64 0%, #0E1B33 100%) !important;',
+            '  color: #FFFFFF !important; border: 1.5px solid rgba(231, 199, 128, .75);',
+            '  box-shadow: 0 6px 14px -4px rgba(8, 15, 28, .7), 0 0 0 3px rgba(231, 199, 128, .28) !important;',
             '}',
             'html.fpass-xmas .slot-node.is-done .slot-dot {',
-            '  background: linear-gradient(135deg, #E7C780, #D6B46A); color: #172033; box-shadow: 0 0 0 3px rgba(231, 199, 128, .35);',
+            '  background: radial-gradient(circle at 32% 28%, #FFF1C2 0%, #E7C780 48%, #C48B28 100%) !important;',
+            '  color: #5C3409 !important; border: 1.5px solid #FFE4AA;',
+            '  box-shadow: 0 0 16px -2px rgba(248, 178, 41, .72), 0 4px 10px -4px rgba(8, 15, 28, .55) !important;',
             '}',
-            /* Streak badge glow tinh tế */
+            'html.fpass-xmas .slot-node:not(.is-done):not(.is-now):not(.is-off) .slot-dot {',
+            '  background: radial-gradient(circle at 35% 30%, #FFFDF8 0%, #EED6B5 100%) !important;',
+            '  color: #2C1D16 !important; border: 1.5px solid rgba(255, 255, 255, .85);',
+            '  box-shadow: 0 4px 12px -4px rgba(8, 15, 28, .5) !important;',
+            '}',
+            /* Streak badge glow + Week dots ornament highlight */
             'html.fpass-xmas .xmas-streak-glow {',
             '  display: inline-flex; align-items: center; gap: 3px; padding: 1px 8px; border-radius: 999px;',
             '  background: rgba(214, 180, 106, .16); border: 1px solid rgba(214, 180, 106, .52); color: #7C5310;',
@@ -311,6 +413,10 @@
             'html.fpass-xmas .app-root[data-tier="obsidian"] .xmas-streak-glow { color: #FFE4AA; background: rgba(231, 199, 128, .15); border-color: rgba(231, 199, 128, .42); }',
             'html.fpass-xmas .ticket-streak, html.fpass-xmas .stat-pill.is-streak.is-on {',
             '  box-shadow: 0 0 0 1px rgba(214, 180, 106, .55) inset, 0 4px 12px -4px rgba(214, 180, 106, .45) !important;',
+            '}',
+            'html.fpass-xmas .week-dots li.is-on .week-dot {',
+            '  background: radial-gradient(circle at 35% 30%, #FFE4AA, #D6B46A) !important;',
+            '  box-shadow: 0 0 8px rgba(214, 180, 106, .6);',
             '}',
 
             /* =========================================================================
@@ -348,7 +454,7 @@
             'html.fpass-xmas.xmas-focus #' + SNOW_ID + ' { opacity: .2; }',
 
             /* =========================================================================
-               11. TOP HEADER MINI MUSIC PLAYER (Collapsed Pill -> Smooth Expand / Mobile Popover)
+               11. TOP HEADER MINI MUSIC PLAYER
                ========================================================================= */
             '.xmas-header-slot { display: inline-flex; align-items: center; flex-shrink: 0; position: relative; }',
             '#' + PLAYER_ID + ' {',
@@ -370,7 +476,7 @@
             '  width: 26px; height: 26px; border-radius: 999px; border: 0; cursor: pointer;',
             '  background: #A51D2D; color: #fff; flex-shrink: 0; transition: transform .15s ease, background-color .15s ease;',
             '}',
-            '.xmas-btn:hover { background: #881523; transform: scale(1.05); }',
+            '.xmas-btn:hover { background: #801B2C; transform: scale(1.05); }',
             '.xmas-btn.is-waiting { animation: xmasPulse 2.2s ease-in-out infinite; }',
             '@keyframes xmasPulse { 0%, 100% { box-shadow: 0 0 0 0 rgba(214, 180, 106, .55); } 50% { box-shadow: 0 0 0 5px rgba(214, 180, 106, 0); } }',
             '.xmas-trigger {',
@@ -425,12 +531,10 @@
             '}',
 
             /* =========================================================================
-               12. CELEBRATION MICRO-INTERACTION PARTICLES (600-800ms burst)
+               12. CELEBRATION MICRO-INTERACTION PARTICLES
                ========================================================================= */
             '.xmas-spark { position: fixed; pointer-events: none; z-index: 95; font-size: 13px; will-change: transform, opacity; animation: xmasBurst 760ms cubic-bezier(.16, 1, .3, 1) forwards; }',
             '@keyframes xmasBurst { 0% { opacity: 1; transform: translate(0, 0) scale(.6); } 70% { opacity: .95; } 100% { opacity: 0; transform: translate(var(--dx), var(--dy)) scale(1.15) rotate(var(--rot)); } }',
-
-            /* Reduced motion & user reducedMotion */
             '@media (prefers-reduced-motion: reduce) {',
             '  .xmas-btn.is-waiting, #' + PLAYER_ID + '.is-playing .xmas-bars i, .xmas-candy-bar, .xmas-bulb-a, .xmas-bulb-b, .xmas-g-a, .xmas-g-b, .xmas-bokeh, .xmas-marquee span, .ob-chip::after { animation: none !important; }',
             '  .xmas-marquee.is-overflow span { padding-left: 0; }',
@@ -443,7 +547,6 @@
         document.head.appendChild(style);
     }
 
-    /* Layer 1-3 Background DOM (Atmospheric + Winter Pine Silhouettes + Subtle Champagne Bokeh) */
     function mountBackground() {
         if (document.getElementById(BG_ID)) return;
         var bg = document.createElement('div');
@@ -464,27 +567,32 @@
         document.body.insertBefore(bg, document.body.firstChild);
     }
 
-    /* Delicate Christmas Garland along bottom edge of Top Header (zero extra header height) */
+    /* Richer Christmas Garland with visible warm glowing bulbs along bottom of Top Header */
     function mountGarland() {
         var header = document.querySelector('header.sticky');
         if (!header || document.getElementById(GARLAND_ID)) return;
         var svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
         svg.setAttribute('id', GARLAND_ID);
-        svg.setAttribute('viewBox', '0 0 1200 18');
+        svg.setAttribute('viewBox', '0 0 1200 22');
         svg.setAttribute('preserveAspectRatio', 'none');
         svg.setAttribute('aria-hidden', 'true');
         svg.setAttribute('focusable', 'false');
         svg.innerHTML =
-            '<path d="M0 1 Q100 13 200 2 Q300 13 400 2 Q500 13 600 2 Q700 13 800 2 Q900 13 1000 2 Q1100 13 1200 1" fill="none" stroke="rgba(214,180,106,0.45)" stroke-width="1"/>' +
+            '<path d="M0 1 Q100 16 200 2 Q300 16 400 2 Q500 16 600 2 Q700 16 800 2 Q900 16 1000 2 Q1100 16 1200 1" fill="none" stroke="rgba(214,180,106,0.58)" stroke-width="1.3"/>' +
             '<g class="xmas-g-a">' +
-            '<circle cx="100" cy="8" r="2.6" fill="#FFE4AA"/><circle cx="300" cy="8" r="2.6" fill="#E7C780"/>' +
-            '<circle cx="500" cy="8" r="2.5" fill="#B72D40" class="xmas-g-desk"/><circle cx="700" cy="8" r="2.6" fill="#FFE4AA"/>' +
-            '<circle cx="900" cy="8" r="2.5" fill="#24543F" class="xmas-g-desk"/><circle cx="1100" cy="8" r="2.6" fill="#E7C780"/>' +
+            '<circle cx="100" cy="10" r="8" fill="rgba(255,228,170,0.22)"/><circle cx="100" cy="10" r="3.4" fill="#FFE4AA"/>' +
+            '<circle cx="300" cy="10" r="8" fill="rgba(248,178,41,0.22)"/><circle cx="300" cy="10" r="3.4" fill="#F8B229"/>' +
+            '<circle cx="500" cy="10" r="7.5" fill="rgba(183,45,64,0.22)" class="xmas-g-desk"/><circle cx="500" cy="10" r="3.2" fill="#B72D40" class="xmas-g-desk"/>' +
+            '<circle cx="700" cy="10" r="8" fill="rgba(255,228,170,0.22)"/><circle cx="700" cy="10" r="3.4" fill="#FFE4AA"/>' +
+            '<circle cx="900" cy="10" r="7.5" fill="rgba(36,84,63,0.22)" class="xmas-g-desk"/><circle cx="900" cy="10" r="3.2" fill="#24543F" class="xmas-g-desk"/>' +
+            '<circle cx="1100" cy="10" r="8" fill="rgba(248,178,41,0.22)"/><circle cx="1100" cy="10" r="3.4" fill="#F8B229"/>' +
             '</g>' +
             '<g class="xmas-g-b">' +
-            '<circle cx="200" cy="4" r="2.2" fill="#E7C780" class="xmas-g-desk"/><circle cx="400" cy="4" r="2.3" fill="#FFE4AA"/>' +
-            '<circle cx="600" cy="4" r="2.4" fill="#FFE4AA"/><circle cx="800" cy="4" r="2.3" fill="#E7C780" class="xmas-g-desk"/>' +
-            '<circle cx="1000" cy="4" r="2.3" fill="#B72D40"/>' +
+            '<circle cx="200" cy="5" r="7" fill="rgba(248,178,41,0.2)" class="xmas-g-desk"/><circle cx="200" cy="5" r="3" fill="#E7C780" class="xmas-g-desk"/>' +
+            '<circle cx="400" cy="5" r="7" fill="rgba(255,228,170,0.22)"/><circle cx="400" cy="5" r="3.1" fill="#FFE4AA"/>' +
+            '<circle cx="600" cy="5" r="7.5" fill="rgba(255,228,170,0.24)"/><circle cx="600" cy="5" r="3.2" fill="#FFE4AA"/>' +
+            '<circle cx="800" cy="5" r="7" fill="rgba(248,178,41,0.2)" class="xmas-g-desk"/><circle cx="800" cy="5" r="3" fill="#E7C780" class="xmas-g-desk"/>' +
+            '<circle cx="1000" cy="5" r="7" fill="rgba(183,45,64,0.22)"/><circle cx="1000" cy="5" r="3" fill="#B72D40"/>' +
             '</g>';
         header.appendChild(svg);
     }
