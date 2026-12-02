@@ -6654,23 +6654,23 @@
                         <div className="mt-6 flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center lg:mt-auto lg:pt-6">
                             {live && (
                                 <>
-                                    <button type="button" className="cmd-go" onClick={() => onStart(false)}><Icon name="play" size={18} /> {resume ? 'Học tiếp' : 'Học đủ'} ca {slot.id} · {full} thẻ</button>
-                                    <button type="button" className="cmd-alt" onClick={() => onStart(true)}><Icon name="zap" size={17} /> Chạm đáy 30s · {lean} thẻ</button>
+                                    <button type="button" className="cmd-go" data-snow-surface="cta-primary" onClick={() => onStart(false)}><Icon name="play" size={18} /> {resume ? 'Học tiếp' : 'Học đủ'} ca {slot.id} · {full} thẻ</button>
+                                    <button type="button" className="cmd-alt" data-snow-surface="cta-secondary" onClick={() => onStart(true)}><Icon name="zap" size={17} /> Chạm đáy 30s · {lean} thẻ</button>
                                 </>
                             )}
-                            {cur.kind === 'GATE' && <button type="button" className="cmd-go" onClick={onGate}><Icon name="book" size={18} /> Tiếp tục pha 2</button>}
+                            {cur.kind === 'GATE' && <button type="button" className="cmd-go" data-snow-surface="cta-primary" onClick={onGate}><Icon name="book" size={18} /> Tiếp tục pha 2</button>}
                             {cur.kind === 'ALL_DONE' && (
                                 <>
-                                    <button type="button" className="cmd-go" onClick={onBonus} disabled={!cardCount}><Icon name="plus" size={18} /> Còn hứng? Thêm 5 thẻ</button>
-                                    <button type="button" className="cmd-alt" onClick={onReceipt}><Icon name="copy" size={16} /> Copy phiếu hoàn thành</button>
+                                    <button type="button" className="cmd-go" data-snow-surface="cta-primary" onClick={onBonus} disabled={!cardCount}><Icon name="plus" size={18} /> Còn hứng? Thêm 5 thẻ</button>
+                                    <button type="button" className="cmd-alt" data-snow-surface="cta-secondary" onClick={onReceipt}><Icon name="copy" size={16} /> Copy phiếu hoàn thành</button>
                                 </>
                             )}
                             {!live && slot && cur.kind !== 'GATE' && cur.kind !== 'ALL_DONE' && (!cardCount ? (
-                                <button type="button" className="cmd-go is-first" onClick={onAddFirst}>
+                                <button type="button" className="cmd-go is-first" data-snow-surface="cta-primary" onClick={onAddFirst}>
                                     <Icon name="plus" size={18} /> Thêm thẻ đầu tiên <span aria-hidden="true">→</span>
                                 </button>
                             ) : (
-                                <button type="button" className="cmd-go" onClick={onStudyNow}>
+                                <button type="button" className="cmd-go" data-snow-surface="cta-primary" onClick={onStudyNow}>
                                     <Icon name="play" size={18} /> {cur.early ? 'Vào sớm ca ' + slot.id + ' · ' + full + ' thẻ' : 'Học ngay ' + quick + ' thẻ'}
                                 </button>
                             ))}
