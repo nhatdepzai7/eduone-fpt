@@ -1958,7 +1958,7 @@
             }, [pick]);
             const choose = (option, locked) => pickIdentity(option, locked, () => setPick(false));
             return (
-                <section className="card xmas-snow-card xmas-card-holly p-4 text-left sm:p-5" aria-label="Bản sắc hôm nay" ref={box}>
+                <section className="card xmas-snow-card xmas-card-holly p-4 text-left sm:p-5" data-snow-surface="identity-card" aria-label="Bản sắc hôm nay" ref={box}>
                     <p className="text-xs font-semibold tracking-[0.14em] text-muted">BẢN SẮC</p>
                     <h2 className="mt-0.5">
                         <button type="button" onClick={() => setPick(v => !v)} aria-expanded={pick} aria-haspopup="dialog" onMouseDown={(e) => e.preventDefault()} className="identity-title text-left text-lg font-bold leading-tight text-ink sm:text-xl">{name}</button>
@@ -5065,7 +5065,7 @@
                     const now = !done && !s.nghi && s.id === activeId;
                     return (
                         <li key={s.id} className={'slot-node' + (done ? ' is-done' : '') + (now ? ' is-now' : '') + (s.nghi ? ' is-off' : '')} aria-current={now ? 'step' : undefined}>
-                            <span className="slot-dot">{done ? <Icon name="check" size={16} stroke={3} /> : s.nghi ? <Icon name="x" size={14} /> : s.id}</span>
+                            <span className="slot-dot" data-snow-surface={s.nghi ? undefined : 'timeline-node'}>{done ? <Icon name="check" size={16} stroke={3} /> : s.nghi ? <Icon name="x" size={14} /> : s.id}</span>
                             <span className="slot-time tnum">{s.nghi ? 'Nghỉ' : Plan.hhmmOf(Plan.triggerMin(s))}</span>
                             <span className="slot-name">{s.anchorLabel}{done ? ' · xong' : ''}</span>
                         </li>
@@ -6597,7 +6597,7 @@
                 : (shown ? { backgroundImage: 'url("' + shown.src + '")', '--bg-dim': clockStyle.dim / 100 } : undefined);
             return (
                 <>
-                <section ref={cardRef} className={'cmd-card flex flex-col p-5 text-left sm:p-7' + (useXmasDefaultBg ? ' is-xmas-bg photo-dark' : (shown ? ' has-photo photo-' + shown.tone : ''))} aria-label="Ca học hôm nay" onPointerMove={moveSpot}
+                <section ref={cardRef} data-snow-surface="pet-bottom" className={'cmd-card flex flex-col p-5 text-left sm:p-7' + (useXmasDefaultBg ? ' is-xmas-bg photo-dark' : (shown ? ' has-photo photo-' + shown.tone : ''))} aria-label="Ca học hôm nay" onPointerMove={moveSpot}
                     style={cardStyle}>
                     <svg className="xmas-fairy-lights" viewBox="0 0 600 36" preserveAspectRatio="none" aria-hidden="true" focusable="false">
                         <path d="M0 4 Q75 24 150 6 Q225 24 300 6 Q375 24 450 6 Q525 24 600 4" fill="none" stroke="rgba(248,178,41,0.55)" strokeWidth="1.2" />
@@ -6684,11 +6684,11 @@
                                             : 'Đến giờ, app gõ chuông và nháy tiêu đề tab để nhắc. Có thể treo tab cả ngày.'}
                         </p>
                         {/* Tóm tắt ngày: ghim đáy thẻ để cột trái cân với cột phải, không để mảng màu trống. */}
-                        <div className="cmd-sum-wrap mt-auto pt-5"><dl className="cmd-sum">
+                        <div className="mt-auto pt-5"><div className="cmd-sum-wrap"><dl className="cmd-sum" data-snow-surface="pet-stats">
                             <div><span className="xmas-stat-ic" aria-hidden="true"><Icon name="book" size={20} stroke={1.7} /></span><div className="min-w-0"><dt>Ca đã xong</dt><dd className="tnum">{slotsDone}/{activeSlots.length}</dd></div></div>
                             <div><span className="xmas-stat-ic" aria-hidden="true"><Icon name="layers" size={20} stroke={1.7} /></span><div className="min-w-0"><dt>Thẻ đã học hôm nay</dt><dd className="tnum">{cardsToday}</dd></div></div>
                             <div><span className="xmas-stat-ic" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"><path d="M21 8v13H3V8"/><path d="M1 3h22v5H1z"/><path d="M10 12h4"/></svg></span><div className="min-w-0"><dt>Thẻ trong kho</dt><dd className="tnum">{cardCount}</dd></div></div>
-                        </dl></div>
+                        </dl></div></div>
                     </div>
                 </section>
                 {studio && <ClockStudio photo={photo} photoOk={photoOk} tier={tierNow} busy={photoBusy} pet={petState} sample={big && /\d/.test(big) ? big : '12:34:56'} onPick={pickPhoto}
@@ -6796,7 +6796,7 @@
             const p2 = (slot && slot.phase2_externalTask) || {};
             const perm = window.Notification ? Notification.permission : 'denied';
             return (
-                <section className="card sched-card xmas-snow-card xmas-snow-b p-4 scroll-mt-24 sm:p-5" aria-label="Lịch tuần" ref={editRef}>
+                <section className="card sched-card xmas-snow-card xmas-snow-b p-4 scroll-mt-24 sm:p-5" data-snow-surface="schedule-card" aria-label="Lịch tuần" ref={editRef}>
                     <p className="text-xs font-semibold uppercase tracking-[0.14em] text-muted">Lịch học</p>
                     <div className="my-2 grid grid-cols-7 gap-1 text-center text-xs" aria-label="Ngày trong tuần">
                         {Plan.WEEK.map(k => (

@@ -999,13 +999,17 @@
             const applyCfg = (c) => {
                 const next = Object.assign({
                     enabled: false, intensity: 'balanced',
-                    snow: true, lights: true, snowCaps: true, petDecor: true, seasonalBg: true,
+                    snow: true, snowPhysics: true, snowAccumulation: true, snowBrush: true,
+                    lights: true, snowCaps: true, petDecor: true, seasonalBg: true,
                     startAt: '', endAt: '', musicUrl: '', musicName: '', musicSize: 0, musicVolume: 0.35
                 }, c || {});
                 setCfg(next);
                 setDraft({
                     intensity: next.intensity,
                     snow: next.snow,
+                    snowPhysics: next.snowPhysics,
+                    snowAccumulation: next.snowAccumulation,
+                    snowBrush: next.snowBrush,
                     lights: next.lights,
                     snowCaps: next.snowCaps,
                     petDecor: next.petDecor,
@@ -1158,9 +1162,12 @@
             const setField = (k, v) => setDraft((d) => Object.assign({}, d, { [k]: v }));
             const FEATURE_ROWS = [
                 ['snow', 'Tuyết rơi 3 chiều (Depth of Field)', 'Canvas 3 lớp xa–gần, tự giảm mật độ khi vào chế độ học/thi'],
+                ['snowPhysics', 'Interactive Snow Physics', 'Bật hệ thống vật lý tuyết tương tác (Height Map Canvas 2D)'],
+                ['snowAccumulation', 'Tuyết tích tụ (Timeline & đáy Pet)', 'Tuyết đọng dần trên mốc giờ học, đáy khung Pet và các thẻ'],
+                ['snowBrush', 'Di chuột để gạt tuyết (Snow Brush)', 'Đẩy tuyết sang hai bên, hạt tuyết văng nhẹ và tự đọng lại'],
                 ['lights', 'Dây đèn Giáng Sinh Header & Pet', 'Ánh vàng ấm #FFE4AA/#F8B229 nhấp nháy chậm dịu'],
                 ['snowCaps', 'Tuyết đọng trên mép thẻ (Snow Cap)', 'Phủ nhẹ tự nhiên lên các thẻ lớn (Bản sắc, Lịch học...)'],
-                ['petDecor', 'Phụ kiện Pet mùa đông', 'Khăn quàng cổ đỏ sọc vàng & lời thoại ấm áp theo mùa'],
+                ['petDecor', 'Phụ kiện Pet mùa đông', 'Mũ Noel, khăn quàng cổ đỏ sọc vàng & bong bóng kem ấm'],
                 ['seasonalBg', 'Không gian nền mùa đông đa tầng', 'Gradient khí quyển + silhouette rừng thông + bokeh champagne']
             ];
             return (

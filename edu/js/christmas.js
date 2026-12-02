@@ -115,15 +115,55 @@
             '  --ink: var(--xmas-ink);',
             '}',
             'html.fpass-xmas .app-root[data-tier="obsidian"] {',
-            '  --xmas-midnight: #080F1C;',
+            '  color-scheme: dark;',
+            '  --bg: #0B111B;',
+            '  --surface: #141D29;',
+            '  --surface-2: #202B39;',
+            '  --border: #2B3645;',
+            '  --ink: #F4F6FA;',
+            '  --ink-2: #B7C2D0;',
+            '  --muted: #8998AA;',
+            '  --primary: #A52A3C;',
+            '  --primary-hover: #801B2C;',
+            '  --primary-soft: rgba(165, 42, 60, .2);',
+            '  --success: #34D399;',
+            '  --success-soft: rgba(16, 185, 129, .14);',
+            '  --warn: #FBBF24;',
+            '  --warn-soft: rgba(245, 158, 11, .14);',
+            '  --danger: #FB7185;',
+            '  --danger-soft: rgba(244, 63, 94, .14);',
+            '  --xmas-midnight: #0B111B;',
             '  --xmas-obsidian: #101722;',
-            '  --xmas-elevated: #172231;',
-            '  --xmas-ruby: #B72D40;',
+            '  --xmas-elevated: #1C2735;',
+            '  --xmas-ruby: #A52A3C;',
             '  --xmas-emerald: #174D3B;',
             '  --xmas-gold: #E7C780;',
             '  --xmas-warm: #FFE4AA;',
-            '  --xmas-ink: #F1F4F8;',
+            '  --xmas-ink: #F4F6FA;',
+            '  color: #F4F6FA;',
             '}',
+            /* Obsidian Dark: đồng bộ toàn bộ thẻ, tiêu đề, badge, nút phụ, dropdown, sidebar — không còn thẻ trắng/chữ chìm */
+            'html.fpass-xmas .app-root[data-tier="obsidian"] h1 { color: #F4F6FA; }',
+            'html.fpass-xmas .app-root[data-tier="obsidian"] h1 .text-primary { color: #E7C780; }',
+            'html.fpass-xmas .app-root[data-tier="obsidian"] .card,',
+            'html.fpass-xmas .app-root[data-tier="obsidian"] .pillar { background: #141D29; border-color: #2B3645; color: #F4F6FA; }',
+            'html.fpass-xmas .app-root[data-tier="obsidian"] .stat-pill { background: #1C2735; border-color: #2B3645; color: #F4F6FA; }',
+            'html.fpass-xmas .app-root[data-tier="obsidian"] .btn-secondary { background: #1C2735; border-color: #2B3645; color: #F4F6FA; }',
+            'html.fpass-xmas .app-root[data-tier="obsidian"] .btn-secondary:hover:not(:disabled) { background: #243244; border-color: rgba(231, 199, 128, .45); }',
+            'html.fpass-xmas .app-root[data-tier="obsidian"] .btn-ghost { color: #B7C2D0; }',
+            'html.fpass-xmas .app-root[data-tier="obsidian"] .btn-ghost:hover:not(:disabled) { background: rgba(255, 255, 255, .07); color: #F4F6FA; }',
+            'html.fpass-xmas .app-root[data-tier="obsidian"] .sched-card .src-opt { background: #1C2735; border-color: #2B3645; color: #B7C2D0; }',
+            'html.fpass-xmas .app-root[data-tier="obsidian"] .sched-card .src-opt.is-on { background: #243244; color: #FFE4AA; box-shadow: inset 0 0 0 1px rgba(231, 199, 128, .55); }',
+            'html.fpass-xmas .app-root[data-tier="obsidian"] .sched-card [aria-current="date"] { background: #A52A3C; color: #FFF9F0; }',
+            'html.fpass-xmas .app-root[data-tier="obsidian"] .field { background: #101722; border-color: #2B3645; color: #F4F6FA; }',
+            'html.fpass-xmas .app-root[data-tier="obsidian"] .app-side { background: #0B1018; border-right-color: #1F2A38; }',
+            'html.fpass-xmas .app-root[data-tier="obsidian"] .app-side .side-link { color: #B7C2D0; }',
+            'html.fpass-xmas .app-root[data-tier="obsidian"] .app-side .side-link svg { color: #8998AA; }',
+            'html.fpass-xmas .app-root[data-tier="obsidian"] .app-side .side-link:hover:not([aria-current="page"]) { background: rgba(255, 255, 255, .06); color: #F4F6FA; }',
+            'html.fpass-xmas .app-root[data-tier="obsidian"] [role="progressbar"] { background: #202B39; }',
+            'html.fpass-xmas .app-root[data-tier="obsidian"] .text-\\[\\#4338CA\\] { color: #E7C780; }',
+            'html.fpass-xmas .cmd-go svg { color: #FFF9F0; stroke: #FFF9F0; }',
+            'html.fpass-xmas .cmd-alt svg { color: #432A22; stroke: #432A22; }',
 
             /* =========================================================================
                2. IMMERSIVE MULTI-LAYER WINTER BACKGROUND (Layer 1-3)
@@ -613,7 +653,7 @@
         }
     }
 
-    /* Layer 4 — Depth-of-Field Snow Canvas (30-45 desktop, 12-20 mobile, scaled by intensity) */
+    /* Layer 4 — Interactive Snow Physics Engine (Height Map + Surface Registry + Mouse Snow Brush) */
     function startSnow() {
         stopSnow();
         if (!state.active || !state.cfg || !state.cfg.snow || !state.user || !state.user.snow || state.user.reducedMotion) return;
@@ -632,24 +672,195 @@
         var height = 0;
         var dpr = 1;
         var flakes = [];
-        var mult = state.cfg.intensity === 'minimal' ? 0.55 : (state.cfg.intensity === 'immersive' ? 1.15 : 0.9);
+        var scatters = [];
+        var surfaces = [];
+        var STEP = 4;
+        var physicsOn = state.cfg.snowPhysics !== false;
+        var accumOn = physicsOn && state.cfg.snowAccumulation !== false;
+        var brushOn = physicsOn && accumOn && state.cfg.snowBrush !== false;
+        var mult = state.cfg.intensity === 'minimal' ? 0.55 : (state.cfg.intensity === 'immersive' ? 1.2 : 0.92);
+
+        function surfaceSpec(kind, mobile) {
+            if (kind === 'pet-bottom') return { maxH: mobile ? 12 : 22, initH: mobile ? 2.5 : 4, anchor: 'bottom', inset: 14, radius: 14 };
+            if (kind === 'timeline-node') return { maxH: 6.5, initH: 1.5, anchor: 'top', inset: 4, radius: 4 };
+            if (kind === 'pet-stats') return { maxH: 10, initH: 2.5, anchor: 'top', inset: 10, radius: 8 };
+            return { maxH: 10, initH: 2, anchor: 'top', inset: 12, radius: 8 };
+        }
+
+        function syncSurfaces() {
+            if (!accumOn) { surfaces = []; return; }
+            var nodes = document.querySelectorAll('[data-snow-surface]');
+            var mobile = window.innerWidth < 640;
+            var prevMap = new Map();
+            for (var p = 0; p < surfaces.length; p++) prevMap.set(surfaces[p].el, surfaces[p]);
+            var next = [];
+            for (var i = 0; i < nodes.length; i++) {
+                var el = nodes[i];
+                var r = el.getBoundingClientRect();
+                if (r.width < 16 || r.height < 12) continue;
+                var kind = el.getAttribute('data-snow-surface') || 'card';
+                var spec = surfaceSpec(kind, mobile);
+                var left = r.left + spec.inset;
+                var right = r.right - spec.inset;
+                var w = Math.max(12, right - left);
+                var y = spec.anchor === 'bottom' ? (r.bottom - 1) : (r.top + 1);
+                var cols = Math.max(4, Math.ceil(w / STEP) + 1);
+                var old = prevMap.get(el);
+                var hArr;
+                if (old && Math.abs(old.cols - cols) <= 2) {
+                    hArr = old.heights;
+                    cols = old.cols;
+                } else {
+                    hArr = new Float32Array(cols);
+                    for (var c = 0; c < cols; c++) {
+                        var edgeFade = Math.sin((c / (cols - 1)) * Math.PI);
+                        hArr[c] = spec.initH * (0.45 + 0.55 * edgeFade);
+                    }
+                }
+                next.push({
+                    el: el, kind: kind, left: left, right: right, w: w, y: y,
+                    topVis: r.top, botVis: r.bottom, cols: cols, heights: hArr, maxH: spec.maxH
+                });
+            }
+            surfaces = next;
+        }
+
+        function deposit(s, col, amount) {
+            if (col < 0 || col >= s.cols) return;
+            var edgeFade = Math.sin((col / Math.max(1, s.cols - 1)) * Math.PI);
+            var cap = s.maxH * (0.35 + 0.65 * Math.pow(edgeFade, 0.55));
+            s.heights[col] = Math.min(cap, s.heights[col] + amount);
+            if (col > 0) s.heights[col - 1] = Math.min(cap, s.heights[col - 1] + amount * 0.45);
+            if (col + 1 < s.cols) s.heights[col + 1] = Math.min(cap, s.heights[col + 1] + amount * 0.45);
+        }
+
+        function smoothSurface(s) {
+            var h = s.heights;
+            for (var i = 1; i < s.cols - 1; i++) {
+                h[i] = h[i] * 0.88 + (h[i - 1] + h[i + 1]) * 0.06;
+            }
+        }
+
+        function renderSurface(s) {
+            if (s.y < -30 || s.y > height + 30) return;
+            var maxNow = 0;
+            for (var k = 0; k < s.cols; k++) if (s.heights[k] > maxNow) maxNow = s.heights[k];
+            if (maxNow < 0.8) return;
+
+            var dx = s.w / Math.max(1, s.cols - 1);
+            ctx.beginPath();
+            ctx.moveTo(s.left, s.y);
+            ctx.lineTo(s.left, s.y - s.heights[0]);
+            for (var i = 0; i < s.cols - 1; i++) {
+                var x1 = s.left + i * dx;
+                var y1 = s.y - s.heights[i];
+                var x2 = s.left + (i + 1) * dx;
+                var y2 = s.y - s.heights[i + 1];
+                ctx.quadraticCurveTo(x1, y1, (x1 + x2) * 0.5, (y1 + y2) * 0.5);
+            }
+            ctx.lineTo(s.right, s.y - s.heights[s.cols - 1]);
+            ctx.lineTo(s.right, s.y);
+            ctx.closePath();
+
+            /* Màu tuyết độc lập với theme: Highlight #FFFFFF -> Body #F1F6FC -> Shadow #C5D4E5 */
+            var grad = ctx.createLinearGradient(0, s.y - maxNow - 1, 0, s.y + 2);
+            grad.addColorStop(0, '#FFFFFF');
+            grad.addColorStop(0.65, '#F1F6FC');
+            grad.addColorStop(1, '#C5D4E5');
+            ctx.fillStyle = grad;
+            ctx.fill();
+
+            ctx.beginPath();
+            ctx.moveTo(s.left + 2, s.y - s.heights[0]);
+            for (var j = 0; j < s.cols - 1; j++) {
+                var hx1 = s.left + j * dx;
+                var hy1 = s.y - s.heights[j];
+                var hx2 = s.left + (j + 1) * dx;
+                var hy2 = s.y - s.heights[j + 1];
+                ctx.quadraticCurveTo(hx1, hy1, (hx1 + hx2) * 0.5, (hy1 + hy2) * 0.5);
+            }
+            ctx.strokeStyle = 'rgba(255, 255, 255, 0.92)';
+            ctx.lineWidth = 1.25;
+            ctx.stroke();
+        }
+
+        function spawnScatter(x, y, vx, vy) {
+            if (scatters.length >= 60) return;
+            scatters.push({
+                x: x, y: y,
+                vx: vx * (0.25 + Math.random() * 0.35) + (Math.random() - 0.5) * 45,
+                vy: vy * 0.15 - 24 - Math.random() * 38,
+                r: 1.4 + Math.random() * 1.8,
+                life: 0.55 + Math.random() * 0.45,
+                age: 0
+            });
+        }
+
+        var lastPtr = { x: -999, y: -999, t: 0 };
+        var onPointerMove = function (e) {
+            if (!brushOn || !surfaces.length || document.hidden) return;
+            var px = e.clientX;
+            var py = e.clientY;
+            var now = performance.now();
+            var dt = Math.max(8, now - lastPtr.t);
+            var vx = lastPtr.t ? ((px - lastPtr.x) / dt) * 1000 : 0;
+            var vy = lastPtr.t ? ((py - lastPtr.y) / dt) * 1000 : 0;
+            var speed = Math.hypot(vx, vy);
+            lastPtr.x = px; lastPtr.y = py; lastPtr.t = now;
+            if (speed < 35) return;
+
+            var radius = e.pointerType === 'touch' ? 42 : 34;
+            var power = Math.min(1, speed / 900);
+
+            for (var i = 0; i < surfaces.length; i++) {
+                var s = surfaces[i];
+                if (px + radius < s.left || px - radius > s.right) continue;
+                if (py + radius < s.y - s.maxH - 6 || py - radius > s.y + 10) continue;
+                var dx = s.w / Math.max(1, s.cols - 1);
+                var cStart = Math.max(0, Math.floor((px - radius - s.left) / dx));
+                var cEnd = Math.min(s.cols - 1, Math.ceil((px + radius - s.left) / dx));
+                var displaced = 0;
+                for (var c = cStart; c <= cEnd; c++) {
+                    var cx = s.left + c * dx;
+                    var dist = Math.abs(cx - px);
+                    if (dist >= radius) continue;
+                    var factor = (1 - dist / radius) * (0.28 + 0.55 * power);
+                    var removed = s.heights[c] * factor;
+                    if (removed > 0.15) {
+                        s.heights[c] = Math.max(0, s.heights[c] - removed);
+                        displaced += removed;
+                    }
+                }
+                if (displaced > 0.4) {
+                    /* Đẩy một phần tuyết sang 2 rìa ngoài bán kính gạt */
+                    var push = displaced * 0.18;
+                    if (cStart > 1) deposit(s, cStart - 1, push);
+                    if (cEnd + 1 < s.cols) deposit(s, cEnd + 1, push);
+                    smoothSurface(s);
+                    var count = Math.min(7, 3 + Math.floor(power * 4));
+                    for (var n = 0; n < count; n++) {
+                        spawnScatter(px + (Math.random() - 0.5) * 14, Math.min(py, s.y - 2), vx, vy);
+                    }
+                }
+            }
+        };
 
         function makeFlake(randomY) {
             var roll = Math.random();
-            var d = roll < 0.48 ? 0 : (roll < 0.86 ? 1 : 2);
-            var r = d === 0 ? (1.0 + Math.random() * 0.9) : (d === 1 ? (2.1 + Math.random() * 1.4) : (5.0 + Math.random() * 2.6));
-            var vy = d === 0 ? (13 + Math.random() * 9) : (d === 1 ? (23 + Math.random() * 13) : (36 + Math.random() * 16));
+            var d = roll < 0.36 ? 0 : (roll < 0.86 ? 1 : 2);
+            var r = d === 0 ? (1.1 + Math.random() * 0.8) : (d === 1 ? (2.1 + Math.random() * 1.4) : (5.0 + Math.random() * 2.5));
+            var vy = d === 0 ? (14 + Math.random() * 9) : (d === 1 ? (26 + Math.random() * 16) : (38 + Math.random() * 16));
             return {
                 d: d,
                 x: Math.random() * width,
                 y: randomY ? Math.random() * height : -14 - Math.random() * 30,
                 r: r,
                 vy: vy,
-                vx: (Math.random() - 0.5) * (d === 2 ? 16 : 9) + (d === 0 ? 3 : 6),
+                vx: (Math.random() - 0.5) * (d === 2 ? 16 : 10) + (d === 0 ? 3 : 6),
                 swayAmp: d === 0 ? (5 + Math.random() * 7) : (10 + Math.random() * 14),
                 swayFreq: 0.32 + Math.random() * 0.7,
                 phase: Math.random() * Math.PI * 2,
-                alpha: d === 0 ? 0.45 : (d === 1 ? 0.72 : 0.58)
+                alpha: d === 0 ? 0.44 : (d === 1 ? 0.78 : 0.56)
             };
         }
 
@@ -660,20 +871,36 @@
             canvas.width = Math.floor(width * dpr);
             canvas.height = Math.floor(height * dpr);
             ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-            var base = width < 640 ? 16 : 38;
-            var target = Math.max(10, Math.min(45, Math.round(base * mult)));
+            var base = width < 640 ? 18 : 42;
+            var target = Math.max(12, Math.min(48, Math.round(base * mult)));
             while (flakes.length < target) flakes.push(makeFlake(true));
             if (flakes.length > target) flakes.length = target;
+            syncSurfaces();
         }
 
         resize();
         var resizeTimer = 0;
-        var onResize = function () { clearTimeout(resizeTimer); resizeTimer = setTimeout(resize, 150); };
+        var scrollRaf = 0;
+        var onResize = function () { clearTimeout(resizeTimer); resizeTimer = setTimeout(resize, 130); };
+        var onScroll = function () {
+            if (scrollRaf) return;
+            scrollRaf = requestAnimationFrame(function () { scrollRaf = 0; syncSurfaces(); });
+        };
         window.addEventListener('resize', onResize, { passive: true });
+        window.addEventListener('scroll', onScroll, { passive: true });
+        if (brushOn) document.addEventListener('pointermove', onPointerMove, { passive: true });
+
+        var ro = null;
+        if (typeof ResizeObserver !== 'undefined' && accumOn) {
+            ro = new ResizeObserver(function () { onResize(); });
+            var rootMain = document.getElementById('main') || document.body;
+            if (rootMain) ro.observe(rootMain);
+        }
 
         var rafId = 0;
         var alive = true;
         var last = performance.now();
+        var resyncAt = last + 1200;
 
         function tick(now) {
             if (!alive || document.hidden) { rafId = 0; return; }
@@ -682,12 +909,45 @@
             var t = now / 1000;
             var focus = state.user && state.user.focusMode;
 
+            if (accumOn && now > resyncAt) {
+                resyncAt = now + 2200;
+                syncSurfaces();
+            }
+
             ctx.clearRect(0, 0, width, height);
+
+            /* 1. Render accumulated Height Map snow surfaces */
+            if (accumOn && !focus) {
+                for (var sIdx = 0; sIdx < surfaces.length; sIdx++) renderSurface(surfaces[sIdx]);
+            }
+
+            /* 2. Update & render falling flakes (Interactive middle layer collides & accumulates) */
             for (var i = 0; i < flakes.length; i++) {
                 var f = flakes[i];
                 if (focus && f.d === 2) continue;
+                var prevY = f.y;
                 f.y += f.vy * dt;
                 f.x += (f.vx + Math.sin(t * f.swayFreq + f.phase) * f.swayAmp) * dt;
+
+                var landed = false;
+                if (accumOn && !focus && f.d === 1 && surfaces.length) {
+                    for (var si = 0; si < surfaces.length; si++) {
+                        var s = surfaces[si];
+                        if (f.x < s.left || f.x > s.right) continue;
+                        var col = Math.min(s.cols - 1, Math.max(0, Math.round(((f.x - s.left) / s.w) * (s.cols - 1))));
+                        var topY = s.y - s.heights[col];
+                        if (prevY <= topY + 3 && f.y >= topY - 1) {
+                            deposit(s, col, s.kind === 'pet-bottom' ? 1.35 : 0.75);
+                            smoothSurface(s);
+                            f.y = -10 - Math.random() * 20;
+                            f.x = Math.random() * width;
+                            landed = true;
+                            break;
+                        }
+                    }
+                }
+                if (landed) continue;
+
                 if (f.y - f.r > height) { f.y = -f.r - 6; f.x = Math.random() * width; }
                 if (f.x < -16) f.x = width + 16;
                 else if (f.x > width + 16) f.x = -16;
@@ -714,6 +974,23 @@
                     }
                 }
             }
+
+            /* 3. Update & render brushed scatter snow particles */
+            for (var sc = scatters.length - 1; sc >= 0; sc--) {
+                var p = scatters[sc];
+                p.age += dt;
+                if (p.age >= p.life) { scatters.splice(sc, 1); continue; }
+                p.vy += 150 * dt;
+                p.vx *= 0.96;
+                p.x += p.vx * dt;
+                p.y += p.vy * dt;
+                ctx.globalAlpha = Math.max(0, (1 - p.age / p.life) * 0.88);
+                ctx.fillStyle = '#FFFFFF';
+                ctx.beginPath();
+                ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+                ctx.fill();
+            }
+
             ctx.globalAlpha = 1;
             rafId = requestAnimationFrame(tick);
         }
@@ -721,6 +998,7 @@
         var onVis = function () {
             if (!document.hidden && alive && !rafId) {
                 last = performance.now();
+                syncSurfaces();
                 rafId = requestAnimationFrame(tick);
             }
         };
@@ -730,9 +1008,13 @@
         state.snowStop = function () {
             alive = false;
             if (rafId) cancelAnimationFrame(rafId);
+            if (scrollRaf) cancelAnimationFrame(scrollRaf);
             clearTimeout(resizeTimer);
             window.removeEventListener('resize', onResize);
+            window.removeEventListener('scroll', onScroll);
+            document.removeEventListener('pointermove', onPointerMove);
             document.removeEventListener('visibilitychange', onVis);
+            if (ro) try { ro.disconnect(); } catch (e) {}
             if (canvas.parentNode) canvas.parentNode.removeChild(canvas);
         };
     }
