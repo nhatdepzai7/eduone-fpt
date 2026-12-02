@@ -54,18 +54,20 @@
     }
 
     function readMusicPref(defaultVol) {
-        var fallback = typeof defaultVol === 'number' && isFinite(defaultVol) ? Math.max(0, Math.min(1, defaultVol)) : 0.35;
+        var fallback = typeof defaultVol === 'number' && isFinite(defaultVol) ? Math.max(0, Math.min(1, defaultVol)) : 0.15;
         try {
             var raw = localStorage.getItem(MUSIC_KEY);
-            if (!raw) return { wantPlay: true, volume: fallback, muted: false };
+            if (!raw) return { wantPlay: true, volume: fallback, hasUserVol: false, muted: false };
             var d = JSON.parse(raw);
+            var hasUserVol = d.hasUserVol === true && typeof d.volume === 'number' && isFinite(d.volume);
             return {
                 wantPlay: d.wantPlay !== false,
-                volume: typeof d.volume === 'number' && isFinite(d.volume) ? Math.max(0, Math.min(1, d.volume)) : fallback,
+                volume: hasUserVol ? Math.max(0, Math.min(1, d.volume)) : fallback,
+                hasUserVol: hasUserVol,
                 muted: d.muted === true
             };
         } catch (e) {
-            return { wantPlay: true, volume: fallback, muted: false };
+            return { wantPlay: true, volume: fallback, hasUserVol: false, muted: false };
         }
     }
 
@@ -221,6 +223,14 @@
             'html.fpass-xmas .app-root[data-tier="obsidian"] .bill-tab[aria-selected="true"] { background: #1C2735; color: #F2D99B; }',
             'html.fpass-xmas .app-root[data-tier="obsidian"] .bill-plan:not(.is-dark):not(.is-on) { background: #141D29; border-color: #2B3645; color: #F4F6FA; }',
             'html.fpass-xmas .app-root[data-tier="obsidian"] .pay-gate { background: #141D29; border-color: rgba(231, 199, 128, .45); color: #F4F6FA; }',
+            'html.fpass-xmas .app-root[data-tier="obsidian"] .hub-row { background: #1C2735; border-color: #334155; color: #F4F6FA; }',
+            'html.fpass-xmas .app-root[data-tier="obsidian"] .hub-row:hover { background: #243244; border-color: #E7C780; }',
+            'html.fpass-xmas .app-root[data-tier="obsidian"] .bill-stat-ic { background: rgba(231, 199, 128, .16); color: #E7C780; }',
+            'html.fpass-xmas .app-root[data-tier="obsidian"] [role="dialog"] .text-primary,',
+            'html.fpass-xmas .app-root[data-tier="obsidian"] .xmas-settings-title { color: #F2D99B; }',
+            'html.fpass-xmas .app-root[data-tier="obsidian"] .xmas-settings-box { background: #101722; border-color: #2B3645; }',
+            'html.fpass-xmas .app-root[data-tier="obsidian"] .xmas-settings-box input[type="checkbox"],',
+            'html.fpass-xmas .app-root[data-tier="obsidian"] .xmas-settings-box input[type="range"] { accent-color: #E7C780; }',
             'html.fpass-xmas .app-root[data-tier="obsidian"] .sched-card .src-opt { background: #1C2735; border-color: #2B3645; color: #B7C2D0; }',
             'html.fpass-xmas .app-root[data-tier="obsidian"] .sched-card .src-opt.is-on { background: #243244; color: #FFE4AA; box-shadow: inset 0 0 0 1px rgba(231, 199, 128, .55); }',
             'html.fpass-xmas .app-root[data-tier="obsidian"] .sched-card [aria-current="date"] { background: #A52A3C; color: #FFF9F0; }',
@@ -250,8 +260,8 @@
             '}',
             'html.fpass-xmas.xmas-no-bg #' + BG_ID + ' { display: none !important; }',
             'html.fpass-xmas body, html.fpass-xmas .app-root { position: relative; }',
-            /* Đảm bảo toàn bộ nội dung chính (Landing Page <main>/<footer> và /app <#root>) luôn nằm trên nền #fpass-xmas-bg (z-index: 0) */
-            'html.fpass-xmas body > main, html.fpass-xmas body > footer, html.fpass-xmas body > #root { position: relative; z-index: 1; }',
+            /* Không gán z-index lên #root/main/footer để không nhốt Modal (z-50) vào stacking context thấp; position: relative theo DOM order đã nằm trên #fpass-xmas-bg (firstChild, z-index: 0) */
+            'html.fpass-xmas body > main, html.fpass-xmas body > footer, html.fpass-xmas body > #root { position: relative; }',
             'html.fpass-xmas .app-root:not([data-tier="obsidian"]) { background: transparent !important; }',
             '.xmas-sil-left, .xmas-sil-right {',
             '  position: absolute; bottom: -6px; width: min(320px, 38vw); height: auto;',
@@ -556,14 +566,20 @@
             'html.fpass-xmas .app-side[data-tier="obsidian"] .xmas-side-foot { color: rgba(231, 199, 128, .55); }',
 
             /* =========================================================================
-               10. DEPTH-OF-FIELD SNOW CANVAS & AUTO FOCUS MODE
+               10. GLOBAL SNOWFALL LAYER (z-35) & LOCAL DOM-ATTACHED SNOW ACCUMULATION
                ========================================================================= */
             '#' + SNOW_ID + ' {',
             '  position: fixed; inset: 0; width: 100%; height: 100%;',
-            '  pointer-events: none !important; z-index: 45;',
+            '  pointer-events: none !important; z-index: 35; transition: opacity .15s ease;',
             '}',
             'body:has(.eos-shell) #' + SNOW_ID + ', body:has(.eos-shell) #' + PLAYER_ID + ', body:has(.eos-shell) #' + GARLAND_ID + ' { display: none !important; }',
+            'body:has([role="dialog"][aria-modal="true"]) #' + SNOW_ID + ' { opacity: 0 !important; }',
             'html.fpass-xmas.xmas-focus #' + SNOW_ID + ' { opacity: .2; }',
+            'html.fpass-xmas.xmas-focus .xmas-local-snow { opacity: 0; }',
+            'html.fpass-xmas [data-snow-surface]:not([data-snow-surface="pet-bottom"]) { position: relative; overflow: visible !important; }',
+            '.xmas-local-snow { position: absolute; pointer-events: none !important; display: block; z-index: 8; }',
+            '.xmas-local-snow.is-top { left: -2px; top: -18px; }',
+            '.xmas-local-snow.is-bottom { left: 0; bottom: 0; z-index: 12; border-bottom-left-radius: inherit; border-bottom-right-radius: inherit; }',
 
             /* =========================================================================
                11. TOP HEADER MINI MUSIC PLAYER
@@ -725,7 +741,10 @@
         }
     }
 
-    /* Layer 4 — Unified Sculptural Snow Physics Engine (Exact Contour Height Map + Mouse Snow Brush) */
+    /* Layer 4 — Split Snow Architecture:
+       - Global Snowfall Canvas (#fpass-xmas-snow, z-35): falling flakes & brushed scatter particles ONLY
+       - Local Snow Accumulation Canvases (.xmas-local-snow): DOM-attached inside each [data-snow-surface] component
+         in 100% local coordinates — 0px scroll drift on mobile/iOS Safari and 100% isolated behind modals */
     function startSnow() {
         stopSnow();
         if (!state.active || !state.cfg || !state.cfg.snow || !state.user || !state.user.snow || state.user.reducedMotion) return;
@@ -747,6 +766,9 @@
         var scatters = [];
         var surfaces = [];
         var STEP = 3.5;
+        var PAD_X = 2;
+        var PAD_TOP = 18;
+        var LOCAL_H = 36;
         var physicsOn = state.cfg.snowPhysics !== false;
         var accumOn = physicsOn && state.cfg.snowAccumulation !== false && state.cfg.snowCaps !== false;
         var brushOn = physicsOn && accumOn && state.cfg.snowBrush !== false;
@@ -766,304 +788,136 @@
                 0.17 * Math.sin(u * 15.1 + seed * 0.6 + 2.4);
         }
 
-        function roundedRectPath(x, y, w, h, r) {
+        function roundedRectPath(c2d, x, y, w, h, r) {
             var rad = Math.max(0, Math.min(r, w * 0.5, h * 0.5));
-            ctx.beginPath();
-            ctx.moveTo(x + rad, y);
-            ctx.lineTo(x + w - rad, y);
-            ctx.quadraticCurveTo(x + w, y, x + w, y + rad);
-            ctx.lineTo(x + w, y + h - rad);
-            ctx.quadraticCurveTo(x + w, y + h, x + w - rad, y + h);
-            ctx.lineTo(x + rad, y + h);
-            ctx.quadraticCurveTo(x, y + h, x, y + h - rad);
-            ctx.lineTo(x, y + rad);
-            ctx.quadraticCurveTo(x, y, x + rad, y);
-            ctx.closePath();
+            c2d.beginPath();
+            c2d.moveTo(x + rad, y);
+            c2d.lineTo(x + w - rad, y);
+            c2d.quadraticCurveTo(x + w, y, x + w, y + rad);
+            c2d.lineTo(x + w, y + h - rad);
+            c2d.quadraticCurveTo(x + w, y + h, x + w - rad, y + h);
+            c2d.lineTo(x + rad, y + h);
+            c2d.quadraticCurveTo(x, y + h, x, y + h - rad);
+            c2d.lineTo(x, y + rad);
+            c2d.quadraticCurveTo(x, y, x + rad, y);
+            c2d.closePath();
         }
 
-        function syncSurfaces() {
-            if (!accumOn) { surfaces = []; return; }
-            var nodes = document.querySelectorAll('[data-snow-surface]');
-            var mobile = window.innerWidth < 640;
-            var prevMap = new Map();
-            for (var p = 0; p < surfaces.length; p++) prevMap.set(surfaces[p].el, surfaces[p]);
-            var next = [];
-
-            for (var i = 0; i < nodes.length; i++) {
-                var el = nodes[i];
-                var r = el.getBoundingClientRect();
-                if (r.width < 18 || r.height < 14) continue;
-                var kind = el.getAttribute('data-snow-surface') || 'card';
-                var cs = getComputedStyle(el);
-                var br = parseFloat(cs.borderTopLeftRadius) || 16;
-
-                var left, right, w, cols, contourY, drips, maxHArr, overlap = 3.0;
-                var anchor = 'top';
-                var clipRect = null;
-                var seed = 1.7 + i * 2.31;
-
-                if (kind === 'pet-bottom') {
-                    anchor = 'bottom';
-                    left = r.left;
-                    right = r.right;
-                    w = r.width;
-                    var brBot = parseFloat(cs.borderBottomLeftRadius) || 24;
-                    clipRect = { x: r.left, y: r.top, w: r.width, h: r.height, br: brBot };
-                    cols = Math.max(14, Math.ceil(w / STEP) + 1);
-                    contourY = new Float32Array(cols);
-                    drips = new Float32Array(cols);
-                    maxHArr = new Float32Array(cols);
-                    for (var cb = 0; cb < cols; cb++) {
-                        var ub = cb / (cols - 1);
-                        contourY[cb] = r.bottom;
-                        var side = Math.pow(Math.abs(ub * 2 - 1), 1.45);
-                        maxHArr[cb] = (mobile ? 12 : 16) + side * (mobile ? 10 : 18);
-                    }
-                } else if (kind === 'timeline-node') {
-                    var cx = r.left + r.width * 0.5;
-                    var cy = r.top + r.height * 0.5;
-                    var rad = r.width * 0.5;
-                    var span = rad * 0.88;
-                    left = cx - span;
-                    right = cx + span;
-                    w = right - left;
-                    overlap = 2.4;
-                    cols = Math.max(11, Math.ceil(w / 2.2) + 1);
-                    contourY = new Float32Array(cols);
-                    drips = new Float32Array(cols);
-                    maxHArr = new Float32Array(cols);
-                    for (var ct = 0; ct < cols; ct++) {
-                        var ut = ct / (cols - 1);
-                        var xt = left + ut * w;
-                        var dxt = xt - cx;
-                        contourY[ct] = cy - Math.sqrt(Math.max(0, rad * rad - dxt * dxt));
-                        var arcFade = Math.pow(Math.sin(ut * Math.PI), 0.52);
-                        drips[ct] = 0.8 * arcFade;
-                        maxHArr[ct] = 4.6 * arcFade;
-                    }
-                } else if (kind === 'cta-primary' || kind === 'cta-secondary') {
-                    var isPri = kind === 'cta-primary';
-                    left = r.left + r.width * (isPri ? 0.10 : 0.12);
-                    right = r.left + r.width * (isPri ? 0.76 : 0.62);
-                    w = Math.max(24, right - left);
-                    var pillR = r.height * 0.5;
-                    overlap = isPri ? 3.2 : 2.8;
-                    cols = Math.max(10, Math.ceil(w / 3) + 1);
-                    contourY = new Float32Array(cols);
-                    drips = new Float32Array(cols);
-                    maxHArr = new Float32Array(cols);
-                    for (var cc = 0; cc < cols; cc++) {
-                        var uc = cc / (cols - 1);
-                        var xc = left + uc * w;
-                        var cyTop = r.top + 0.5;
-                        if (xc < r.left + pillR) {
-                            var dxc = (r.left + pillR) - xc;
-                            cyTop = r.top + pillR - Math.sqrt(Math.max(0, pillR * pillR - dxc * dxc));
-                        } else if (xc > r.right - pillR) {
-                            var dxcR = xc - (r.right - pillR);
-                            cyTop = r.top + pillR - Math.sqrt(Math.max(0, pillR * pillR - dxcR * dxcR));
-                        }
-                        contourY[cc] = cyTop;
-                        var endFade = smoothstep(Math.min(uc, 1 - uc) / 0.22);
-                        var dripRaw = Math.max(0, Math.sin(uc * 9.2 + seed) * 0.65 + Math.sin(uc * 16.4 + 1.2) * 0.35);
-                        drips[cc] = Math.pow(dripRaw, 2) * (isPri ? 4.0 : 3.2) * endFade;
-                        maxHArr[cc] = (isPri ? 9.0 : 7.8) * endFade;
-                    }
-                } else {
-                    /* pet-stats, identity-card, schedule-card */
-                    var isStats = kind === 'pet-stats';
-                    left = r.left + 2.5;
-                    right = r.right - 2.5;
-                    w = Math.max(24, right - left);
-                    var cornerR = Math.min(br, r.height * 0.45, w * 0.18);
-                    overlap = isStats ? 3.4 : 3.0;
-                    cols = Math.max(12, Math.ceil(w / STEP) + 1);
-                    contourY = new Float32Array(cols);
-                    drips = new Float32Array(cols);
-                    maxHArr = new Float32Array(cols);
-                    for (var csIdx = 0; csIdx < cols; csIdx++) {
-                        var us = csIdx / (cols - 1);
-                        var xs = left + us * w;
-                        var syTop = r.top + 0.5;
-                        if (xs < r.left + cornerR) {
-                            var dxs = (r.left + cornerR) - xs;
-                            syTop = r.top + cornerR - Math.sqrt(Math.max(0, cornerR * cornerR - dxs * dxs));
-                        } else if (xs > r.right - cornerR) {
-                            var dxsR = xs - (r.right - cornerR);
-                            syTop = r.top + cornerR - Math.sqrt(Math.max(0, cornerR * cornerR - dxsR * dxsR));
-                        }
-                        contourY[csIdx] = syTop;
-                        var distEdge = Math.min(xs - left, right - xs);
-                        var cFade = smoothstep(distEdge / Math.max(10, cornerR * 0.9));
-                        var dWave = Math.max(0, Math.sin(us * 11.2 + seed) * 0.58 + Math.sin(us * 19.3 + 1.4) * 0.42);
-                        drips[csIdx] = Math.pow(dWave, 1.8) * (isStats ? 5.6 : 4.2) * cFade;
-                        maxHArr[csIdx] = (isStats ? 15.5 : 13.5) * cFade;
-                    }
+        function ensureLocalCanvas(el, anchor, cssW, cssH) {
+            var lc = null;
+            for (var ch = 0; ch < el.children.length; ch++) {
+                if (el.children[ch].classList && el.children[ch].classList.contains('xmas-local-snow')) {
+                    lc = el.children[ch];
+                    break;
                 }
-
-                var old = prevMap.get(el);
-                var hArr;
-                if (old && old.cols === cols && old.kind === kind) {
-                    hArr = old.heights;
-                } else {
-                    hArr = new Float32Array(cols);
-                    for (var k = 0; k < cols; k++) {
-                        var uk = k / (cols - 1);
-                        var wv = orgWave(uk, seed) * 0.5 + 0.5;
-                        if (kind === 'pet-bottom') {
-                            var sb = Math.pow(Math.abs(uk * 2 - 1), 1.45);
-                            var hill1 = Math.exp(-Math.pow((uk - 0.14) / 0.12, 2)) * (mobile ? 5 : 8);
-                            var hill2 = Math.exp(-Math.pow((uk - 0.84) / 0.13, 2)) * (mobile ? 5.5 : 9);
-                            var hill3 = Math.exp(-Math.pow((uk - 0.46) / 0.16, 2)) * (mobile ? 2.5 : 4.5);
-                            hArr[k] = Math.min(maxHArr[k], (mobile ? 5.5 : 8.0) + sb * (mobile ? 6.5 : 11.0) + wv * (mobile ? 2.8 : 4.5) + hill1 + hill2 + hill3);
-                        } else if (kind === 'timeline-node') {
-                            var tf = Math.pow(Math.sin(uk * Math.PI), 0.52);
-                            hArr[k] = Math.min(maxHArr[k], (2.6 + wv * 1.6) * tf);
-                        } else if (kind === 'cta-primary' || kind === 'cta-secondary') {
-                            var ef = smoothstep(Math.min(uk, 1 - uk) / 0.22);
-                            var baseCta = kind === 'cta-primary' ? (4.4 + wv * 3.6) : (3.6 + wv * 3.1);
-                            hArr[k] = Math.min(maxHArr[k], baseCta * ef);
-                        } else {
-                            var isSt = kind === 'pet-stats';
-                            var dEdge = Math.min((left + uk * w) - left, right - (left + uk * w));
-                            var cf = smoothstep(dEdge / Math.max(10, (Math.min(br, r.height * 0.45, w * 0.18)) * 0.9));
-                            var mound1 = Math.exp(-Math.pow((uk - 0.24) / 0.12, 2)) * (isSt ? 5.2 : 3.8);
-                            var mound2 = Math.exp(-Math.pow((uk - 0.72) / 0.14, 2)) * (isSt ? 4.6 : 3.2);
-                            var baseCard = isSt ? (5.4 + wv * 4.2 + mound1 + mound2) : (4.8 + wv * 3.6 + mound1 + mound2);
-                            hArr[k] = Math.min(maxHArr[k], baseCard * cf);
-                        }
-                    }
-                }
-
-                var yMin = anchor === 'bottom' ? (r.bottom - 32) : (r.top - 18);
-                var yMax = anchor === 'bottom' ? (r.bottom + 4) : (r.top + 24);
-                next.push({
-                    el: el, kind: kind, anchor: anchor, left: left, right: right, w: w,
-                    y: anchor === 'bottom' ? r.bottom : r.top,
-                    yMin: yMin, yMax: yMax, cols: cols,
-                    heights: hArr, maxHArr: maxHArr, contourY: contourY,
-                    drips: drips, overlap: overlap, clipRect: clipRect
-                });
             }
-            surfaces = next;
-        }
-
-        function deposit(s, col, amount) {
-            if (col < 0 || col >= s.cols) return;
-            var cap = s.maxHArr[col];
-            if (cap <= 0.4) return;
-            s.heights[col] = Math.min(cap, s.heights[col] + amount);
-            if (col > 0 && s.maxHArr[col - 1] > 0.4) s.heights[col - 1] = Math.min(s.maxHArr[col - 1], s.heights[col - 1] + amount * 0.45);
-            if (col + 1 < s.cols && s.maxHArr[col + 1] > 0.4) s.heights[col + 1] = Math.min(s.maxHArr[col + 1], s.heights[col + 1] + amount * 0.45);
-        }
-
-        function smoothSurface(s) {
-            var h = s.heights;
-            for (var i = 1; i < s.cols - 1; i++) {
-                if (h[i] <= 0.01 && h[i - 1] <= 0.01 && h[i + 1] <= 0.01) continue;
-                h[i] = h[i] * 0.86 + (h[i - 1] + h[i + 1]) * 0.07;
-                if (h[i] < 0.35) h[i] = 0;
+            if (!lc) {
+                lc = document.createElement('canvas');
+                lc.className = 'xmas-local-snow ' + (anchor === 'bottom' ? 'is-bottom' : 'is-top');
+                lc.setAttribute('aria-hidden', 'true');
+                el.appendChild(lc);
             }
-        }
-
-        function traceTopEdge(s, a0, b0, dx) {
-            var xStart = s.left + a0 * dx;
-            var yStart = s.contourY[a0] - s.heights[a0];
-            ctx.moveTo(xStart, yStart);
-            for (var i = a0; i < b0; i++) {
-                var x1 = s.left + i * dx;
-                var y1 = s.contourY[i] - s.heights[i];
-                var x2 = s.left + (i + 1) * dx;
-                var y2 = s.contourY[i + 1] - s.heights[i + 1];
-                ctx.quadraticCurveTo(x1, y1, (x1 + x2) * 0.5, (y1 + y2) * 0.5);
+            var bw = Math.max(1, Math.round(cssW * dpr));
+            var bh = Math.max(1, Math.round(cssH * dpr));
+            if (lc.width !== bw || lc.height !== bh) {
+                lc.width = bw;
+                lc.height = bh;
+                lc.style.width = cssW + 'px';
+                lc.style.height = cssH + 'px';
             }
-            ctx.lineTo(s.left + b0 * dx, s.contourY[b0] - s.heights[b0]);
+            return lc;
         }
 
-        function renderSegment(s, a0, b0, dx) {
+        function renderLocalSegment(c2d, s, a0, b0, dx) {
             var minTopY = 1e9;
             var maxBotY = -1e9;
             for (var k = a0; k <= b0; k++) {
                 var ty = s.contourY[k] - s.heights[k];
-                var tap = Math.min(1, s.heights[k] / 3.2);
+                var tap = Math.min(1, s.heights[k] / 3.0);
                 var by = s.anchor === 'bottom'
-                    ? (s.y + 3)
+                    ? (s.cssH + 2)
                     : (s.contourY[k] + (s.overlap + s.drips[k]) * tap);
                 if (ty < minTopY) minTopY = ty;
                 if (by > maxBotY) maxBotY = by;
             }
             if (maxBotY - minTopY < 1.0) return;
 
-            ctx.beginPath();
-            traceTopEdge(s, a0, b0, dx);
+            c2d.beginPath();
+            c2d.moveTo(s.drawLeft + a0 * dx, s.contourY[a0] - s.heights[a0]);
+            for (var i = a0; i < b0; i++) {
+                var x1 = s.drawLeft + i * dx;
+                var y1 = s.contourY[i] - s.heights[i];
+                var x2 = s.drawLeft + (i + 1) * dx;
+                var y2 = s.contourY[i + 1] - s.heights[i + 1];
+                c2d.quadraticCurveTo(x1, y1, (x1 + x2) * 0.5, (y1 + y2) * 0.5);
+            }
+            c2d.lineTo(s.drawLeft + b0 * dx, s.contourY[b0] - s.heights[b0]);
 
             if (s.anchor === 'bottom') {
-                ctx.lineTo(s.left + b0 * dx, s.y + 4);
-                ctx.lineTo(s.left + a0 * dx, s.y + 4);
+                c2d.lineTo(s.drawLeft + b0 * dx, s.cssH + 4);
+                c2d.lineTo(s.drawLeft + a0 * dx, s.cssH + 4);
             } else {
-                var xEnd = s.left + b0 * dx;
-                var tapEnd = Math.min(1, s.heights[b0] / 3.2);
-                var yEnd = s.contourY[b0] + (s.overlap + s.drips[b0]) * tapEnd;
-                ctx.lineTo(xEnd, yEnd);
+                var tapEnd = Math.min(1, s.heights[b0] / 3.0);
+                c2d.lineTo(s.drawLeft + b0 * dx, s.contourY[b0] + (s.overlap + s.drips[b0]) * tapEnd);
                 for (var j = b0; j > a0; j--) {
-                    var bx1 = s.left + j * dx;
-                    var bt1 = Math.min(1, s.heights[j] / 3.2);
+                    var bx1 = s.drawLeft + j * dx;
+                    var bt1 = Math.min(1, s.heights[j] / 3.0);
                     var by1 = s.contourY[j] + (s.overlap + s.drips[j]) * bt1;
-                    var bx2 = s.left + (j - 1) * dx;
-                    var bt2 = Math.min(1, s.heights[j - 1] / 3.2);
+                    var bx2 = s.drawLeft + (j - 1) * dx;
+                    var bt2 = Math.min(1, s.heights[j - 1] / 3.0);
                     var by2 = s.contourY[j - 1] + (s.overlap + s.drips[j - 1]) * bt2;
-                    ctx.quadraticCurveTo(bx1, by1, (bx1 + bx2) * 0.5, (by1 + by2) * 0.5);
+                    c2d.quadraticCurveTo(bx1, by1, (bx1 + bx2) * 0.5, (by1 + by2) * 0.5);
                 }
-                var tapStart = Math.min(1, s.heights[a0] / 3.2);
-                ctx.lineTo(s.left + a0 * dx, s.contourY[a0] + (s.overlap + s.drips[a0]) * tapStart);
+                var tapStart = Math.min(1, s.heights[a0] / 3.0);
+                c2d.lineTo(s.drawLeft + a0 * dx, s.contourY[a0] + (s.overlap + s.drips[a0]) * tapStart);
             }
-            ctx.closePath();
+            c2d.closePath();
 
-            /* Closed volumetric snow gradient — no stroke, no baseline */
-            var grad = ctx.createLinearGradient(0, minTopY, 0, maxBotY);
+            var grad = c2d.createLinearGradient(0, minTopY, 0, maxBotY);
             if (s.anchor === 'bottom') {
                 grad.addColorStop(0, '#FFFFFF');
-                grad.addColorStop(0.42, '#EEF4FD');
-                grad.addColorStop(0.80, '#C7D6EE');
+                grad.addColorStop(0.45, '#EEF4FD');
+                grad.addColorStop(0.82, '#C7D6EE');
                 grad.addColorStop(1, '#AEBEE0');
             } else {
                 grad.addColorStop(0, '#FFFFFF');
-                grad.addColorStop(0.55, '#F3F8FE');
+                grad.addColorStop(0.58, '#F3F8FE');
                 grad.addColorStop(1, '#C9D9EC');
             }
 
-            ctx.save();
+            c2d.save();
             if (s.anchor !== 'bottom') {
-                ctx.shadowColor = 'rgba(8, 15, 28, 0.34)';
-                ctx.shadowBlur = s.kind === 'timeline-node' ? 3.5 : 6;
-                ctx.shadowOffsetX = 0;
-                ctx.shadowOffsetY = s.kind === 'timeline-node' ? 1.5 : 2.5;
+                c2d.shadowColor = 'rgba(8, 15, 28, 0.32)';
+                c2d.shadowBlur = s.kind === 'timeline-node' ? 3 : 5;
+                c2d.shadowOffsetX = 0;
+                c2d.shadowOffsetY = s.kind === 'timeline-node' ? 1.5 : 2;
             }
-            ctx.fillStyle = grad;
-            ctx.fill();
+            c2d.fillStyle = grad;
+            c2d.fill();
 
-            /* Soft clipped top specular sheen inside the snow volume (zero bleed when height = 0) */
-            ctx.shadowColor = 'transparent';
-            ctx.clip();
-            var sheen = ctx.createLinearGradient(0, minTopY, 0, minTopY + Math.max(4, (maxBotY - minTopY) * 0.45));
+            c2d.shadowColor = 'transparent';
+            c2d.clip();
+            var sheen = c2d.createLinearGradient(0, minTopY, 0, minTopY + Math.max(4, (maxBotY - minTopY) * 0.45));
             sheen.addColorStop(0, 'rgba(255, 255, 255, 0.92)');
             sheen.addColorStop(1, 'rgba(255, 255, 255, 0)');
-            ctx.fillStyle = sheen;
-            ctx.fillRect(s.left + a0 * dx - 2, minTopY - 1, (b0 - a0) * dx + 4, (maxBotY - minTopY) * 0.55 + 2);
-            ctx.restore();
+            c2d.fillStyle = sheen;
+            c2d.fillRect(s.drawLeft + a0 * dx - 2, minTopY - 1, (b0 - a0) * dx + 4, (maxBotY - minTopY) * 0.55 + 2);
+            c2d.restore();
         }
 
-        function renderSurface(s) {
-            if (s.yMax < -20 || s.yMin > height + 20) return;
-            var dx = s.w / Math.max(1, s.cols - 1);
+        function renderLocalSurface(s) {
+            var c2d = s.lctx;
+            if (!c2d) return;
+            c2d.setTransform(dpr, 0, 0, dpr, 0, 0);
+            c2d.clearRect(0, 0, s.cssW, s.cssH);
 
-            ctx.save();
-            if (s.clipRect) {
-                roundedRectPath(s.clipRect.x, s.clipRect.y, s.clipRect.w, s.clipRect.h, s.clipRect.br);
-                ctx.clip();
+            var dx = s.w / Math.max(1, s.cols - 1);
+            c2d.save();
+            if (s.anchor === 'bottom' && s.brBot > 0) {
+                roundedRectPath(c2d, 0, -s.brBot, s.cssW, s.cssH + s.brBot, s.brBot);
+                c2d.clip();
             }
 
-            /* Render ONLY contiguous non-zero snow segments; zero height renders nothing at all */
             var c = 0;
             while (c < s.cols) {
                 while (c < s.cols && s.heights[c] <= 0.35) c++;
@@ -1073,9 +927,218 @@
                 var b = c - 1;
                 var a0 = Math.max(0, a - 1);
                 var b0 = Math.min(s.cols - 1, b + 1);
-                if (b0 > a0) renderSegment(s, a0, b0, dx);
+                if (b0 > a0) renderLocalSegment(c2d, s, a0, b0, dx);
             }
-            ctx.restore();
+            c2d.restore();
+            s.dirty = false;
+        }
+
+        function syncSurfaces() {
+            if (!accumOn) { surfaces = []; return; }
+            var nodes = document.querySelectorAll('[data-snow-surface]');
+            var mobile = window.innerWidth < 640;
+            var prevMap = new Map();
+            for (var p = 0; p < surfaces.length; p++) prevMap.set(surfaces[p].el, surfaces[p]);
+            var next = [];
+            var seen = new Set();
+
+            for (var i = 0; i < nodes.length; i++) {
+                var el = nodes[i];
+                var r = el.getBoundingClientRect();
+                if (r.width < 18 || r.height < 14) continue;
+                seen.add(el);
+                var kind = el.getAttribute('data-snow-surface') || 'card';
+                var cs = getComputedStyle(el);
+                var br = parseFloat(cs.borderTopLeftRadius) || 16;
+                var brBot = parseFloat(cs.borderBottomLeftRadius) || 24;
+
+                var anchor = kind === 'pet-bottom' ? 'bottom' : 'top';
+                var cssW = anchor === 'bottom' ? Math.round(r.width) : Math.round(r.width + PAD_X * 2);
+                var cssH = LOCAL_H;
+                var lc = ensureLocalCanvas(el, anchor, cssW, cssH);
+                var lctx = lc.getContext('2d');
+
+                var old = prevMap.get(el);
+                if (old && old.kind === kind && Math.abs(old.elW - r.width) < 1.5 && Math.abs(old.elH - r.height) < 1.5 && old.lc === lc) {
+                    old.rect = r;
+                    next.push(old);
+                    continue;
+                }
+
+                var localLeft, localRight, w, drawLeft, cols, contourY, drips, maxHArr, overlap = 2.8;
+                var seed = 1.7 + i * 2.31;
+
+                if (kind === 'pet-bottom') {
+                    localLeft = 0;
+                    localRight = r.width;
+                    w = r.width;
+                    drawLeft = 0;
+                    cols = Math.max(14, Math.ceil(w / STEP) + 1);
+                    contourY = new Float32Array(cols);
+                    drips = new Float32Array(cols);
+                    maxHArr = new Float32Array(cols);
+                    for (var cb = 0; cb < cols; cb++) {
+                        var ub = cb / (cols - 1);
+                        contourY[cb] = cssH;
+                        var side = Math.pow(Math.abs(ub * 2 - 1), 1.45);
+                        maxHArr[cb] = (mobile ? 8.5 : 13) + side * (mobile ? 5.5 : 11);
+                    }
+                } else if (kind === 'timeline-node') {
+                    var cx = r.width * 0.5;
+                    var cy = r.height * 0.5;
+                    var rad = r.width * 0.5;
+                    var span = rad * 0.86;
+                    localLeft = cx - span;
+                    localRight = cx + span;
+                    w = localRight - localLeft;
+                    drawLeft = PAD_X + localLeft;
+                    overlap = 2.2;
+                    cols = Math.max(11, Math.ceil(w / 2.2) + 1);
+                    contourY = new Float32Array(cols);
+                    drips = new Float32Array(cols);
+                    maxHArr = new Float32Array(cols);
+                    for (var ct = 0; ct < cols; ct++) {
+                        var ut = ct / (cols - 1);
+                        var xt = localLeft + ut * w;
+                        var dxt = xt - cx;
+                        contourY[ct] = PAD_TOP + (cy - Math.sqrt(Math.max(0, rad * rad - dxt * dxt)));
+                        var arcFade = Math.pow(Math.sin(ut * Math.PI), 0.52);
+                        drips[ct] = 0.7 * arcFade;
+                        maxHArr[ct] = 4.6 * arcFade;
+                    }
+                } else if (kind === 'cta-primary' || kind === 'cta-secondary') {
+                    var isPri = kind === 'cta-primary';
+                    localLeft = r.width * (isPri ? 0.10 : 0.12);
+                    localRight = r.width * (isPri ? 0.75 : 0.62);
+                    w = Math.max(24, localRight - localLeft);
+                    drawLeft = PAD_X + localLeft;
+                    var pillR = r.height * 0.5;
+                    overlap = isPri ? 2.8 : 2.5;
+                    cols = Math.max(10, Math.ceil(w / 3) + 1);
+                    contourY = new Float32Array(cols);
+                    drips = new Float32Array(cols);
+                    maxHArr = new Float32Array(cols);
+                    for (var cc = 0; cc < cols; cc++) {
+                        var uc = cc / (cols - 1);
+                        var xc = localLeft + uc * w;
+                        var cyTop = 0.5;
+                        if (xc < pillR) {
+                            var dxc = pillR - xc;
+                            cyTop = pillR - Math.sqrt(Math.max(0, pillR * pillR - dxc * dxc));
+                        } else if (xc > r.width - pillR) {
+                            var dxcR = xc - (r.width - pillR);
+                            cyTop = pillR - Math.sqrt(Math.max(0, pillR * pillR - dxcR * dxcR));
+                        }
+                        contourY[cc] = PAD_TOP + cyTop;
+                        var endFade = smoothstep(Math.min(uc, 1 - uc) / 0.22);
+                        var dripRaw = Math.max(0, Math.sin(uc * 9.2 + seed) * 0.65 + Math.sin(uc * 16.4 + 1.2) * 0.35);
+                        drips[cc] = Math.pow(dripRaw, 2) * (isPri ? 3.2 : 2.5) * endFade;
+                        maxHArr[cc] = (isPri ? 7.2 : 6.4) * endFade;
+                    }
+                } else {
+                    var isStats = kind === 'pet-stats';
+                    localLeft = 2.5;
+                    localRight = r.width - 2.5;
+                    w = Math.max(24, localRight - localLeft);
+                    drawLeft = PAD_X + localLeft;
+                    var cornerR = Math.min(br, r.height * 0.45, w * 0.18);
+                    overlap = isStats ? 3.0 : 2.8;
+                    cols = Math.max(12, Math.ceil(w / STEP) + 1);
+                    contourY = new Float32Array(cols);
+                    drips = new Float32Array(cols);
+                    maxHArr = new Float32Array(cols);
+                    for (var csIdx = 0; csIdx < cols; csIdx++) {
+                        var us = csIdx / (cols - 1);
+                        var xs = localLeft + us * w;
+                        var syTop = 0.5;
+                        if (xs < cornerR) {
+                            var dxs = cornerR - xs;
+                            syTop = cornerR - Math.sqrt(Math.max(0, cornerR * cornerR - dxs * dxs));
+                        } else if (xs > r.width - cornerR) {
+                            var dxsR = xs - (r.width - cornerR);
+                            syTop = cornerR - Math.sqrt(Math.max(0, cornerR * cornerR - dxsR * dxsR));
+                        }
+                        contourY[csIdx] = PAD_TOP + syTop;
+                        var distEdge = Math.min(xs - localLeft, localRight - xs);
+                        var cFade = smoothstep(distEdge / Math.max(10, cornerR * 0.9));
+                        var dWave = Math.max(0, Math.sin(us * 11.2 + seed) * 0.58 + Math.sin(us * 19.3 + 1.4) * 0.42);
+                        drips[csIdx] = Math.pow(dWave, 1.8) * (isStats ? 4.2 : 3.4) * cFade;
+                        maxHArr[csIdx] = (isStats ? 11.5 : 10.5) * cFade;
+                    }
+                }
+
+                var hArr = new Float32Array(cols);
+                for (var k = 0; k < cols; k++) {
+                    var uk = k / (cols - 1);
+                    var wv = orgWave(uk, seed) * 0.5 + 0.5;
+                    if (kind === 'pet-bottom') {
+                        var sb = Math.pow(Math.abs(uk * 2 - 1), 1.45);
+                        var hill1 = Math.exp(-Math.pow((uk - 0.14) / 0.12, 2)) * (mobile ? 3.5 : 7);
+                        var hill2 = Math.exp(-Math.pow((uk - 0.84) / 0.13, 2)) * (mobile ? 4.0 : 8);
+                        var hill3 = Math.exp(-Math.pow((uk - 0.46) / 0.16, 2)) * (mobile ? 1.8 : 4);
+                        hArr[k] = Math.min(maxHArr[k], (mobile ? 4.5 : 7.0) + sb * (mobile ? 4.5 : 9.5) + wv * (mobile ? 2.2 : 4.0) + hill1 + hill2 + hill3);
+                    } else if (kind === 'timeline-node') {
+                        var tf = Math.pow(Math.sin(uk * Math.PI), 0.52);
+                        hArr[k] = Math.min(maxHArr[k], (2.6 + wv * 1.6) * tf);
+                    } else if (kind === 'cta-primary' || kind === 'cta-secondary') {
+                        var ef = smoothstep(Math.min(uk, 1 - uk) / 0.22);
+                        var baseCta = kind === 'cta-primary' ? (3.8 + wv * 3.0) : (3.2 + wv * 2.6);
+                        hArr[k] = Math.min(maxHArr[k], baseCta * ef);
+                    } else {
+                        var isSt = kind === 'pet-stats';
+                        var dEdge = Math.min((localLeft + uk * w) - localLeft, localRight - (localLeft + uk * w));
+                        var cf = smoothstep(dEdge / Math.max(10, (Math.min(br, r.height * 0.45, w * 0.18)) * 0.9));
+                        var mound1 = Math.exp(-Math.pow((uk - 0.24) / 0.12, 2)) * (isSt ? 3.8 : 3.0);
+                        var mound2 = Math.exp(-Math.pow((uk - 0.72) / 0.14, 2)) * (isSt ? 3.4 : 2.6);
+                        var baseCard = isSt ? (4.8 + wv * 3.2 + mound1 + mound2) : (4.2 + wv * 3.0 + mound1 + mound2);
+                        hArr[k] = Math.min(maxHArr[k], baseCard * cf);
+                    }
+                }
+
+                var surf = {
+                    el: el, lc: lc, lctx: lctx, kind: kind, anchor: anchor,
+                    elW: r.width, elH: r.height, cssW: cssW, cssH: cssH, brBot: brBot,
+                    localLeft: localLeft, localRight: localRight, drawLeft: drawLeft, w: w,
+                    cols: cols, heights: hArr, maxHArr: maxHArr, contourY: contourY,
+                    drips: drips, overlap: overlap, rect: r, dirty: true
+                };
+                renderLocalSurface(surf);
+                next.push(surf);
+            }
+
+            /* Remove stale local canvases from elements no longer present */
+            for (var rm = 0; rm < surfaces.length; rm++) {
+                if (!seen.has(surfaces[rm].el) && surfaces[rm].lc && surfaces[rm].lc.parentNode) {
+                    surfaces[rm].lc.parentNode.removeChild(surfaces[rm].lc);
+                }
+            }
+            surfaces = next;
+        }
+
+        function refreshRects() {
+            for (var i = 0; i < surfaces.length; i++) {
+                surfaces[i].rect = surfaces[i].el.getBoundingClientRect();
+            }
+        }
+
+        function deposit(s, col, amount) {
+            if (col < 0 || col >= s.cols) return;
+            var cap = s.maxHArr[col];
+            if (cap <= 0.4) return;
+            s.heights[col] = Math.min(cap, s.heights[col] + amount);
+            if (col > 0 && s.maxHArr[col - 1] > 0.4) s.heights[col - 1] = Math.min(s.maxHArr[col - 1], s.heights[col - 1] + amount * 0.45);
+            if (col + 1 < s.cols && s.maxHArr[col + 1] > 0.4) s.heights[col + 1] = Math.min(s.maxHArr[col + 1], s.heights[col + 1] + amount * 0.45);
+            s.dirty = true;
+        }
+
+        function smoothSurface(s) {
+            var h = s.heights;
+            for (var i = 1; i < s.cols - 1; i++) {
+                if (h[i] <= 0.01 && h[i - 1] <= 0.01 && h[i + 1] <= 0.01) continue;
+                h[i] = h[i] * 0.86 + (h[i - 1] + h[i + 1]) * 0.07;
+                if (h[i] < 0.35) h[i] = 0;
+            }
+            s.dirty = true;
         }
 
         function spawnScatter(x, y, vx, vy) {
@@ -1090,9 +1153,11 @@
             });
         }
 
+        var modalOpen = false;
         var lastPtr = { x: -999, y: -999, t: 0 };
         var onPointerMove = function (e) {
-            if (!brushOn || !surfaces.length || document.hidden) return;
+            /* Chỉ gạt tuyết bằng chuột desktop; tắt touch brushing trên mobile để không bao giờ xung đột với cuộn trang iOS/Android */
+            if (!brushOn || !surfaces.length || document.hidden || modalOpen || e.pointerType !== 'mouse') return;
             var px = e.clientX;
             var py = e.clientY;
             var now = performance.now();
@@ -1103,23 +1168,31 @@
             lastPtr.x = px; lastPtr.y = py; lastPtr.t = now;
             if (speed < 30) return;
 
-            var radius = e.pointerType === 'touch' ? 40 : 32;
+            var radius = 32;
             var power = Math.min(1, speed / 750);
 
             for (var i = 0; i < surfaces.length; i++) {
                 var s = surfaces[i];
-                if (px + radius < s.left || px - radius > s.right) continue;
-                if (py + radius < s.yMin || py - radius > s.yMax) continue;
+                var r = s.el.getBoundingClientRect();
+                s.rect = r;
+                var lx = px - r.left;
+                if (lx + radius < s.localLeft || lx - radius > s.localRight) continue;
+                var surfTopVp = s.anchor === 'bottom' ? (r.bottom - 28) : (r.top - 16);
+                var surfBotVp = s.anchor === 'bottom' ? (r.bottom + 6) : (r.top + 18);
+                if (py + radius < surfTopVp || py - radius > surfBotVp) continue;
+
                 var dx = s.w / Math.max(1, s.cols - 1);
-                var cStart = Math.max(0, Math.floor((px - radius - s.left) / dx));
-                var cEnd = Math.min(s.cols - 1, Math.ceil((px + radius - s.left) / dx));
+                var cStart = Math.max(0, Math.floor((lx - radius - s.localLeft) / dx));
+                var cEnd = Math.min(s.cols - 1, Math.ceil((lx + radius - s.localLeft) / dx));
                 var displaced = 0;
                 for (var c = cStart; c <= cEnd; c++) {
-                    var cx = s.left + c * dx;
-                    var dist = Math.abs(cx - px);
+                    var cx = s.localLeft + c * dx;
+                    var dist = Math.abs(cx - lx);
                     if (dist >= radius) continue;
-                    var cySurf = s.contourY[c] - s.heights[c] * 0.5;
-                    if (Math.abs(py - cySurf) > radius) continue;
+                    var cyVp = s.anchor === 'bottom'
+                        ? (r.bottom - s.heights[c] * 0.5)
+                        : (r.top + (s.contourY[c] - PAD_TOP) - s.heights[c] * 0.5);
+                    if (Math.abs(py - cyVp) > radius) continue;
                     var factor = (1 - dist / radius) * (0.42 + 0.58 * power);
                     var removed = s.heights[c] * factor;
                     if (removed > 0.12) {
@@ -1134,9 +1207,10 @@
                     if (cEnd + 1 < s.cols) deposit(s, cEnd + 1, push);
                     smoothSurface(s);
                     var count = Math.min(7, 3 + Math.floor(power * 4));
-                    var midCol = Math.min(s.cols - 1, Math.max(0, Math.round((px - s.left) / dx)));
+                    var midCol = Math.min(s.cols - 1, Math.max(0, Math.round((lx - s.localLeft) / dx)));
+                    var syVp = s.anchor === 'bottom' ? (r.bottom - 4) : (r.top + (s.contourY[midCol] - PAD_TOP) - 2);
                     for (var n = 0; n < count; n++) {
-                        spawnScatter(px + (Math.random() - 0.5) * 14, s.contourY[midCol] - 2, vx, vy);
+                        spawnScatter(px + (Math.random() - 0.5) * 14, syVp, vx, vy);
                     }
                 }
             }
@@ -1168,8 +1242,8 @@
             canvas.width = Math.floor(width * dpr);
             canvas.height = Math.floor(height * dpr);
             ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-            var base = width < 640 ? 18 : 42;
-            var target = Math.max(12, Math.min(48, Math.round(base * mult)));
+            var base = width < 640 ? 16 : 40;
+            var target = Math.max(12, Math.min(46, Math.round(base * mult)));
             while (flakes.length < target) flakes.push(makeFlake(true));
             if (flakes.length > target) flakes.length = target;
             syncSurfaces();
@@ -1177,11 +1251,12 @@
 
         resize();
         var resizeTimer = 0;
-        var scrollRaf = 0;
-        var onResize = function () { clearTimeout(resizeTimer); resizeTimer = setTimeout(resize, 130); };
+        var scrollTimer = 0;
+        var onResize = function () { clearTimeout(resizeTimer); resizeTimer = setTimeout(resize, 140); };
         var onScroll = function () {
-            if (scrollRaf) return;
-            scrollRaf = requestAnimationFrame(function () { scrollRaf = 0; syncSurfaces(); });
+            /* Visual local snow moves automatically via native DOM layout; refresh collision rects only after scroll settles */
+            clearTimeout(scrollTimer);
+            scrollTimer = setTimeout(refreshRects, 140);
         };
         window.addEventListener('resize', onResize, { passive: true });
         window.addEventListener('scroll', onScroll, { passive: true });
@@ -1209,8 +1284,9 @@
             var focus = state.user && state.user.focusMode;
 
             if (now > quietCheckAt) {
-                quietCheckAt = now + 450;
-                quietStudy = !!document.querySelector('[role="dialog"][aria-modal="true"], .drill-stage, .scene');
+                quietCheckAt = now + 260;
+                modalOpen = !!document.querySelector('[role="dialog"][aria-modal="true"]');
+                quietStudy = modalOpen || !!document.querySelector('.drill-stage, .scene');
             }
 
             if (accumOn && now > resyncAt) {
@@ -1220,74 +1296,83 @@
 
             ctx.clearRect(0, 0, width, height);
 
-            /* 1. Render accumulated Height Map snow surfaces */
+            /* 1. Redraw ONLY dirty local snow canvases (zero work during scroll or idle!) */
             if (accumOn && !focus) {
-                for (var sIdx = 0; sIdx < surfaces.length; sIdx++) renderSurface(surfaces[sIdx]);
+                for (var sIdx = 0; sIdx < surfaces.length; sIdx++) {
+                    if (surfaces[sIdx].dirty) renderLocalSurface(surfaces[sIdx]);
+                }
             }
 
-            /* 2. Update & render falling flakes (Interactive middle layer collides along actual surface contour) */
-            for (var i = 0; i < flakes.length; i++) {
-                var f = flakes[i];
-                if ((focus || quietStudy) && f.d === 2) continue;
-                var prevY = f.y;
-                f.y += f.vy * dt;
-                f.x += (f.vx + Math.sin(t * f.swayFreq + f.phase) * f.swayAmp) * dt;
+            /* 2. Global Snowfall Layer (paused visually via CSS when modal is open) */
+            if (!modalOpen) {
+                for (var i = 0; i < flakes.length; i++) {
+                    var f = flakes[i];
+                    if ((focus || quietStudy) && f.d === 2) continue;
+                    var prevY = f.y;
+                    f.y += f.vy * dt;
+                    f.x += (f.vx + Math.sin(t * f.swayFreq + f.phase) * f.swayAmp) * dt;
 
-                var landed = false;
-                if (accumOn && !focus && f.d === 1 && surfaces.length) {
-                    for (var si = 0; si < surfaces.length; si++) {
-                        var s = surfaces[si];
-                        if (f.x < s.left || f.x > s.right) continue;
-                        var col = Math.min(s.cols - 1, Math.max(0, Math.round(((f.x - s.left) / s.w) * (s.cols - 1))));
-                        var topY = s.contourY[col] - s.heights[col];
-                        if (prevY <= topY + 3 && f.y >= topY - 1) {
-                            deposit(s, col, s.kind === 'pet-bottom' ? 1.2 : 0.72);
-                            smoothSurface(s);
-                            f.y = -10 - Math.random() * 20;
-                            f.x = Math.random() * width;
-                            landed = true;
-                            break;
+                    var landed = false;
+                    if (accumOn && !focus && f.d === 1 && surfaces.length) {
+                        for (var si = 0; si < surfaces.length; si++) {
+                            var s = surfaces[si];
+                            var sr = s.rect;
+                            if (!sr || sr.bottom < 0 || sr.top > height) continue;
+                            var lx = f.x - sr.left;
+                            if (lx < s.localLeft || lx > s.localRight) continue;
+                            var col = Math.min(s.cols - 1, Math.max(0, Math.round(((lx - s.localLeft) / s.w) * (s.cols - 1))));
+                            var topVp = s.anchor === 'bottom'
+                                ? (sr.bottom - s.heights[col])
+                                : (sr.top + (s.contourY[col] - PAD_TOP) - s.heights[col]);
+                            if (prevY <= topVp + 3 && f.y >= topVp - 1) {
+                                deposit(s, col, s.kind === 'pet-bottom' ? 1.1 : 0.65);
+                                smoothSurface(s);
+                                f.y = -10 - Math.random() * 20;
+                                f.x = Math.random() * width;
+                                landed = true;
+                                break;
+                            }
                         }
                     }
+                    if (landed) continue;
+
+                    if (f.y - f.r > height) { f.y = -f.r - 6; f.x = Math.random() * width; }
+                    if (f.x < -16) f.x = width + 16;
+                    else if (f.x > width + 16) f.x = -16;
+
+                    if (f.d === 2) {
+                        var grad = ctx.createRadialGradient(f.x, f.y, 0, f.x, f.y, f.r);
+                        grad.addColorStop(0, 'rgba(255, 255, 255, ' + f.alpha + ')');
+                        grad.addColorStop(0.55, 'rgba(186, 230, 253, ' + (f.alpha * 0.42) + ')');
+                        grad.addColorStop(1, 'rgba(186, 230, 253, 0)');
+                        ctx.fillStyle = grad;
+                        ctx.beginPath();
+                        ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+                        ctx.fill();
+                    } else {
+                        ctx.globalAlpha = f.alpha;
+                        ctx.fillStyle = '#FFFFFF';
+                        ctx.beginPath();
+                        ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+                        ctx.fill();
+                    }
                 }
-                if (landed) continue;
 
-                if (f.y - f.r > height) { f.y = -f.r - 6; f.x = Math.random() * width; }
-                if (f.x < -16) f.x = width + 16;
-                else if (f.x > width + 16) f.x = -16;
-
-                if (f.d === 2) {
-                    var grad = ctx.createRadialGradient(f.x, f.y, 0, f.x, f.y, f.r);
-                    grad.addColorStop(0, 'rgba(255, 255, 255, ' + f.alpha + ')');
-                    grad.addColorStop(0.55, 'rgba(186, 230, 253, ' + (f.alpha * 0.42) + ')');
-                    grad.addColorStop(1, 'rgba(186, 230, 253, 0)');
-                    ctx.fillStyle = grad;
-                    ctx.beginPath();
-                    ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
-                    ctx.fill();
-                } else {
-                    ctx.globalAlpha = f.alpha;
+                /* 3. Brushed scatter particles */
+                for (var sc = scatters.length - 1; sc >= 0; sc--) {
+                    var p = scatters[sc];
+                    p.age += dt;
+                    if (p.age >= p.life) { scatters.splice(sc, 1); continue; }
+                    p.vy += 155 * dt;
+                    p.vx *= 0.96;
+                    p.x += p.vx * dt;
+                    p.y += p.vy * dt;
+                    ctx.globalAlpha = Math.max(0, (1 - p.age / p.life) * 0.9);
                     ctx.fillStyle = '#FFFFFF';
                     ctx.beginPath();
-                    ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+                    ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
                     ctx.fill();
                 }
-            }
-
-            /* 3. Update & render brushed scatter snow particles */
-            for (var sc = scatters.length - 1; sc >= 0; sc--) {
-                var p = scatters[sc];
-                p.age += dt;
-                if (p.age >= p.life) { scatters.splice(sc, 1); continue; }
-                p.vy += 155 * dt;
-                p.vx *= 0.96;
-                p.x += p.vx * dt;
-                p.y += p.vy * dt;
-                ctx.globalAlpha = Math.max(0, (1 - p.age / p.life) * 0.9);
-                ctx.fillStyle = '#FFFFFF';
-                ctx.beginPath();
-                ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
-                ctx.fill();
             }
 
             ctx.globalAlpha = 1;
@@ -1308,14 +1393,18 @@
             alive = false;
             document.documentElement.classList.remove('xmas-dyn-snow');
             if (rafId) cancelAnimationFrame(rafId);
-            if (scrollRaf) cancelAnimationFrame(scrollRaf);
             clearTimeout(resizeTimer);
+            clearTimeout(scrollTimer);
             window.removeEventListener('resize', onResize);
             window.removeEventListener('scroll', onScroll);
             document.removeEventListener('pointermove', onPointerMove);
             document.removeEventListener('visibilitychange', onVis);
             if (ro) try { ro.disconnect(); } catch (e) {}
             if (canvas.parentNode) canvas.parentNode.removeChild(canvas);
+            var locals = document.querySelectorAll('.xmas-local-snow');
+            for (var l = 0; l < locals.length; l++) {
+                if (locals[l].parentNode) locals[l].parentNode.removeChild(locals[l]);
+            }
         };
     }
 
@@ -1345,49 +1434,268 @@
         }
     }
 
-    /* Audio Ducking: giảm nhạc nền xuống 20% khi phát âm từ vựng / AI Voice, sau đó tăng mượt trở lại */
-    function duck(durationMs) {
-        var audio = state.audio;
-        if (!audio || audio.paused || audio.muted) return;
-        clearTimeout(state.duckTimer);
-        if (!state.ducked) {
-            state.ducked = true;
-            var pref = readMusicPref(state.cfg && state.cfg.musicVolume);
-            audio.volume = Math.max(0.04, pref.volume * 0.2);
+    /* =========================================================================
+       SHARED SINGLETON AUDIO ENGINE (Web Audio API GainNode + Autoplay Unlock)
+       - Works on iOS Safari / Android Chrome where HTMLAudioElement.volume is read-only
+       - Single audio instance across route/theme/modal transitions
+       - Smooth fade-in, Audio Ducking during pronunciation, synced sliders everywhere
+       ========================================================================= */
+    var audioCtrl = {
+        el: null,
+        ctx: null,
+        srcNode: null,
+        gainNode: null,
+        webAudioOk: false,
+        pref: null,
+        trackTitle: 'Nhạc Noel',
+        waitingGesture: false,
+        ducked: false,
+        duckTimer: 0,
+        gestureBound: false,
+        subs: []
+    };
+
+    function notifyAudio() {
+        var snap = getAudioState();
+        for (var i = 0; i < audioCtrl.subs.length; i++) {
+            try { audioCtrl.subs[i](snap); } catch (e) {}
         }
-        state.duckTimer = setTimeout(unduck, Math.max(1200, Math.min(8000, Number(durationMs) || 2200)));
+    }
+
+    function getAudioState() {
+        var el = audioCtrl.el;
+        var pref = audioCtrl.pref || readMusicPref(state.cfg && state.cfg.musicVolume);
+        var playing = !!(el && !el.paused && !el.ended);
+        var muted = !!(pref.muted || pref.volume <= 0);
+        return {
+            ready: !!el,
+            playing: playing,
+            waitingGesture: audioCtrl.waitingGesture,
+            volume: muted ? 0 : pref.volume,
+            savedVolume: pref.volume,
+            muted: muted,
+            trackTitle: audioCtrl.trackTitle,
+            webAudio: audioCtrl.webAudioOk
+        };
+    }
+
+    function ensureAudioGraph() {
+        var el = audioCtrl.el;
+        if (!el) return false;
+        if (audioCtrl.ctx) {
+            if (audioCtrl.ctx.state === 'suspended') {
+                try { audioCtrl.ctx.resume().catch(function () {}); } catch (e) {}
+            }
+            return audioCtrl.webAudioOk;
+        }
+        var AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return false;
+        try {
+            var ac = new AC();
+            var src = ac.createMediaElementSource(el);
+            var gain = ac.createGain();
+            src.connect(gain);
+            gain.connect(ac.destination);
+            audioCtrl.ctx = ac;
+            audioCtrl.srcNode = src;
+            audioCtrl.gainNode = gain;
+            audioCtrl.webAudioOk = true;
+            /* Keep native audio.volume = 1 so GainNode controls 100% of output without double attenuation */
+            el.volume = 1;
+            if (ac.state === 'suspended') {
+                try { ac.resume().catch(function () {}); } catch (e) {}
+            }
+            return true;
+        } catch (e) {
+            audioCtrl.webAudioOk = false;
+            return false;
+        }
+    }
+
+    function applyAudioGain(rampSec) {
+        var el = audioCtrl.el;
+        var pref = audioCtrl.pref;
+        if (!el || !pref) return;
+        var muted = !!(pref.muted || pref.volume <= 0);
+        var target = muted ? 0 : (pref.volume * (audioCtrl.ducked ? 0.2 : 1));
+        el.muted = muted;
+        if (audioCtrl.webAudioOk && audioCtrl.gainNode && audioCtrl.ctx) {
+            var now = audioCtrl.ctx.currentTime;
+            var tc = typeof rampSec === 'number' && rampSec > 0 ? rampSec : 0.035;
+            try {
+                audioCtrl.gainNode.gain.cancelScheduledValues(now);
+                audioCtrl.gainNode.gain.setTargetAtTime(target, now, tc);
+            } catch (e) {
+                audioCtrl.gainNode.gain.value = target;
+            }
+            el.volume = 1;
+        } else {
+            el.volume = Math.max(0, Math.min(1, target));
+        }
+    }
+
+    function disarmGesture() {
+        if (!audioCtrl.gestureBound) return;
+        audioCtrl.gestureBound = false;
+        audioCtrl.waitingGesture = false;
+        window.removeEventListener('click', onFirstGesture, true);
+        window.removeEventListener('pointerdown', onFirstGesture, true);
+        window.removeEventListener('keydown', onFirstGesture, true);
+        notifyAudio();
+    }
+
+    function onFirstGesture(ev) {
+        if (state.playerNode && ev && ev.target && state.playerNode.contains(ev.target)) return;
+        if (!audioCtrl.el || !audioCtrl.pref || !audioCtrl.pref.wantPlay) {
+            disarmGesture();
+            return;
+        }
+        ensureAudioGraph();
+        if (audioCtrl.webAudioOk && audioCtrl.gainNode && audioCtrl.ctx) {
+            try { audioCtrl.gainNode.gain.setValueAtTime(0.0001, audioCtrl.ctx.currentTime); } catch (e) {}
+        }
+        var p = audioCtrl.el.play();
+        if (p && typeof p.then === 'function') {
+            p.then(function () {
+                disarmGesture();
+                applyAudioGain(0.16);
+                notifyAudio();
+            }).catch(function () {
+                /* Wait for next valid activation (e.g. click/tap) if pointerdown wasn't accepted */
+            });
+        } else {
+            disarmGesture();
+            applyAudioGain(0.16);
+            notifyAudio();
+        }
+    }
+
+    function armGesture() {
+        if (audioCtrl.gestureBound) return;
+        audioCtrl.gestureBound = true;
+        audioCtrl.waitingGesture = true;
+        window.addEventListener('click', onFirstGesture, { capture: true, passive: true });
+        window.addEventListener('pointerdown', onFirstGesture, { capture: true, passive: true });
+        window.addEventListener('keydown', onFirstGesture, { capture: true, passive: true });
+        notifyAudio();
+    }
+
+    function setAudioVolume(v) {
+        var pref = audioCtrl.pref;
+        if (!pref) return;
+        var clamped = Math.max(0, Math.min(1, Number(v) || 0));
+        ensureAudioGraph();
+        pref.hasUserVol = true;
+        if (clamped <= 0) {
+            pref.muted = true;
+        } else {
+            pref.volume = clamped;
+            pref.muted = false;
+        }
+        saveMusicPref(pref);
+        applyAudioGain(0.03);
+        notifyAudio();
+    }
+
+    function toggleAudioMute() {
+        var pref = audioCtrl.pref;
+        if (!pref) return;
+        ensureAudioGraph();
+        var defaultVol = state.cfg && typeof state.cfg.musicVolume === 'number' ? state.cfg.musicVolume : 0.15;
+        if (pref.muted || pref.volume <= 0) {
+            pref.muted = false;
+            if (pref.volume <= 0) pref.volume = defaultVol > 0 ? defaultVol : 0.15;
+            pref.hasUserVol = true;
+        } else {
+            pref.muted = true;
+        }
+        saveMusicPref(pref);
+        applyAudioGain(0.04);
+        notifyAudio();
+    }
+
+    function toggleAudioPlay() {
+        var el = audioCtrl.el;
+        var pref = audioCtrl.pref;
+        if (!el || !pref) return;
+        disarmGesture();
+        ensureAudioGraph();
+        if (el.paused) {
+            pref.wantPlay = true;
+            if (pref.muted || pref.volume <= 0) {
+                pref.muted = false;
+                if (pref.volume <= 0) {
+                    var defV = state.cfg && typeof state.cfg.musicVolume === 'number' && state.cfg.musicVolume > 0 ? state.cfg.musicVolume : 0.15;
+                    pref.volume = defV;
+                }
+            }
+            saveMusicPref(pref);
+            if (audioCtrl.webAudioOk && audioCtrl.gainNode && audioCtrl.ctx) {
+                try { audioCtrl.gainNode.gain.setValueAtTime(0.0001, audioCtrl.ctx.currentTime); } catch (e) {}
+            }
+            var p = el.play();
+            if (p && typeof p.then === 'function') {
+                p.then(function () { applyAudioGain(0.14); notifyAudio(); }).catch(notifyAudio);
+            } else {
+                applyAudioGain(0.14);
+                notifyAudio();
+            }
+        } else {
+            pref.wantPlay = false;
+            saveMusicPref(pref);
+            el.pause();
+            notifyAudio();
+        }
+    }
+
+    /* Audio Ducking: giảm nhạc nền xuống 20% khi phát âm từ vựng / luyện nghe, sau đó tăng mượt trở lại */
+    function duck(durationMs) {
+        var el = audioCtrl.el;
+        if (!el || el.paused || (audioCtrl.pref && audioCtrl.pref.muted)) return;
+        clearTimeout(audioCtrl.duckTimer);
+        if (!audioCtrl.ducked) {
+            audioCtrl.ducked = true;
+            applyAudioGain(0.06);
+        }
+        audioCtrl.duckTimer = setTimeout(unduck, Math.max(1200, Math.min(8000, Number(durationMs) || 2200)));
     }
 
     function unduck() {
-        clearTimeout(state.duckTimer);
-        var audio = state.audio;
-        if (!audio || !state.ducked) return;
-        state.ducked = false;
-        var pref = readMusicPref(state.cfg && state.cfg.musicVolume);
-        var target = pref.muted ? 0 : pref.volume;
-        var start = audio.volume;
-        var t0 = performance.now();
-        var ramp = function (now) {
-            if (state.ducked || !state.audio) return;
-            var p = Math.min(1, (now - t0) / 420);
-            audio.volume = start + (target - start) * p;
-            if (p < 1) requestAnimationFrame(ramp);
-        };
-        requestAnimationFrame(ramp);
+        clearTimeout(audioCtrl.duckTimer);
+        if (!audioCtrl.ducked) return;
+        audioCtrl.ducked = false;
+        /* Không khôi phục nếu người dùng đã chủ động Pause hoặc Mute */
+        if (!audioCtrl.el || audioCtrl.el.paused || (audioCtrl.pref && audioCtrl.pref.muted)) return;
+        applyAudioGain(0.15);
     }
 
     function createHeaderPlayer(musicUrl, musicName, defaultVol) {
         if (!musicUrl || state.playerNode || (state.user && !state.user.music)) return;
+        if (state.cfg && state.cfg.musicEnabled === false) return;
 
         var pref = readMusicPref(defaultVol);
         var trackTitle = cleanTrackName(musicName);
-        var audio = document.createElement('audio');
-        audio.src = musicUrl;
-        audio.loop = true;
-        audio.preload = 'auto';
-        audio.volume = pref.volume;
-        audio.muted = pref.muted;
-        state.audio = audio;
+        audioCtrl.pref = pref;
+        audioCtrl.trackTitle = trackTitle;
+
+        if (!audioCtrl.el) {
+            var audio = document.createElement('audio');
+            audio.crossOrigin = 'anonymous';
+            audio.setAttribute('playsinline', '');
+            audio.setAttribute('webkit-playsinline', '');
+            audio.src = musicUrl;
+            audio.loop = !(state.cfg && state.cfg.loopEnabled === false);
+            audio.preload = 'auto';
+            audio.volume = pref.muted ? 0 : pref.volume;
+            audio.muted = pref.muted;
+            audio.addEventListener('play', notifyAudio);
+            audio.addEventListener('pause', notifyAudio);
+            audioCtrl.el = audio;
+            state.audio = audio;
+        } else {
+            audioCtrl.el.loop = !(state.cfg && state.cfg.loopEnabled === false);
+            applyAudioGain(0.03);
+        }
 
         var wrap = document.createElement('div');
         wrap.id = PLAYER_ID;
@@ -1462,7 +1770,6 @@
         state.playerNode = wrap;
         attachPlayerToHeader();
 
-        var waitingGesture = false;
         var open = false;
         var dragging = false;
         var collapseTimer = 0;
@@ -1504,110 +1811,72 @@
         closeBtn.addEventListener('click', function (e) { e.stopPropagation(); setOpen(false); });
         document.addEventListener('pointerdown', function (e) { if (open && !wrap.contains(e.target)) setOpen(false); }, { passive: true });
 
-        function renderState() {
-            var playing = !audio.paused && !audio.ended;
-            wrap.classList.toggle('is-playing', playing);
-            playBtn.classList.toggle('is-waiting', !playing && waitingGesture);
-            playBtn.innerHTML = playing ? ICON_PAUSE : ICON_PLAY;
-            playBtn.setAttribute('aria-label', playing ? 'Tạm dừng nhạc Giáng Sinh' : 'Phát nhạc Giáng Sinh');
-            playBtn.title = playing ? 'Tạm dừng nhạc' : (waitingGesture ? 'Bấm để phát nhạc Giáng Sinh' : 'Phát nhạc Giáng Sinh');
-            var isMuted = audio.muted || audio.volume === 0;
-            muteBtn.innerHTML = isMuted ? ICON_MUTE : ICON_VOL;
-            muteBtn.setAttribute('aria-label', isMuted ? 'Bật tiếng nhạc nền' : 'Tắt tiếng nhạc nền');
-            pct.textContent = volInput.value + '%';
+        function renderState(snap) {
+            var s = snap || getAudioState();
+            wrap.classList.toggle('is-playing', s.playing);
+            playBtn.classList.toggle('is-waiting', !s.playing && s.waitingGesture);
+            playBtn.innerHTML = s.playing ? ICON_PAUSE : ICON_PLAY;
+            playBtn.setAttribute('aria-label', s.playing ? 'Tạm dừng nhạc Giáng Sinh' : 'Phát nhạc Giáng Sinh');
+            playBtn.title = s.playing ? 'Tạm dừng nhạc' : (s.waitingGesture ? 'Chạm bất kỳ đâu hoặc bấm để phát nhạc Noel' : 'Phát nhạc Giáng Sinh');
+            muteBtn.innerHTML = s.muted ? ICON_MUTE : ICON_VOL;
+            muteBtn.setAttribute('aria-label', s.muted ? 'Bật tiếng nhạc nền' : 'Tắt tiếng nhạc nền');
+            var pVal = String(Math.round(s.volume * 100));
+            if (volInput.value !== pVal) volInput.value = pVal;
+            pct.textContent = pVal + '%';
         }
 
-        function disarmGesture() {
-            if (!waitingGesture) return;
-            waitingGesture = false;
-            window.removeEventListener('pointerdown', onFirstGesture, true);
-            window.removeEventListener('keydown', onFirstGesture, true);
-            renderState();
-        }
-
-        function onFirstGesture(ev) {
-            if (wrap.contains(ev.target)) return;
-            disarmGesture();
-            if (pref.wantPlay && audio.paused) audio.play().then(renderState).catch(function () {});
-        }
-
-        function tryAutoplay() {
-            if (!pref.wantPlay) { renderState(); return; }
-            var p = audio.play();
-            if (p && typeof p.then === 'function') {
-                p.then(function () { disarmGesture(); renderState(); }).catch(function () {
-                    waitingGesture = true;
-                    window.addEventListener('pointerdown', onFirstGesture, { capture: true, passive: true });
-                    window.addEventListener('keydown', onFirstGesture, { capture: true, passive: true });
-                    renderState();
-                });
-            }
-        }
+        audioCtrl.subs.push(renderState);
 
         playBtn.addEventListener('click', function (e) {
             e.stopPropagation();
-            disarmGesture();
-            if (audio.paused) {
-                pref.wantPlay = true;
-                if (audio.muted) {
-                    audio.muted = false;
-                    pref.muted = false;
-                    if (audio.volume === 0) {
-                        audio.volume = typeof defaultVol === 'number' && defaultVol > 0 ? defaultVol : 0.35;
-                        pref.volume = audio.volume;
-                    }
-                    volInput.value = String(Math.round(audio.volume * 100));
-                }
-                saveMusicPref(pref);
-                audio.play().then(renderState).catch(renderState);
-            } else {
-                pref.wantPlay = false;
-                saveMusicPref(pref);
-                audio.pause();
-                renderState();
-            }
+            toggleAudioPlay();
             if (open) scheduleCollapse();
         });
 
         muteBtn.addEventListener('click', function (e) {
             e.stopPropagation();
-            if (audio.muted || audio.volume === 0) {
-                audio.muted = false;
-                if (audio.volume === 0) audio.volume = pref.volume > 0 ? pref.volume : 0.35;
-                pref.muted = false;
-                pref.volume = audio.volume;
-                volInput.value = String(Math.round(audio.volume * 100));
-            } else {
-                audio.muted = true;
-                pref.muted = true;
-                volInput.value = '0';
-            }
-            saveMusicPref(pref);
-            renderState();
+            toggleAudioMute();
             scheduleCollapse();
         });
 
         volInput.addEventListener('input', function () {
-            var v = Math.max(0, Math.min(1, Number(volInput.value) / 100));
-            audio.volume = v;
-            audio.muted = v === 0;
-            pref.volume = v > 0 ? v : pref.volume;
-            pref.muted = v === 0;
-            saveMusicPref(pref);
-            renderState();
+            setAudioVolume(Number(volInput.value) / 100);
         });
 
-        audio.addEventListener('play', renderState);
-        audio.addEventListener('pause', renderState);
         renderState();
-        tryAutoplay();
+
+        /* Autoplay policy: thử phát nếu Admin bật autoplay & user không Pause; nếu bị chặn thì mở khóa ở tương tác hợp lệ đầu tiên */
+        var allowAuto = !(state.cfg && state.cfg.autoplayEnabled === false);
+        if (allowAuto && pref.wantPlay && audioCtrl.el && audioCtrl.el.paused) {
+            var p = audioCtrl.el.play();
+            if (p && typeof p.then === 'function') {
+                p.then(function () {
+                    ensureAudioGraph();
+                    applyAudioGain(0.16);
+                    disarmGesture();
+                    notifyAudio();
+                }).catch(function () {
+                    armGesture();
+                });
+            }
+        }
     }
 
     function destroyPlayer() {
-        clearTimeout(state.duckTimer);
-        if (state.audio) {
-            try { state.audio.pause(); state.audio.src = ''; } catch (e) {}
+        clearTimeout(audioCtrl.duckTimer);
+        disarmGesture();
+        audioCtrl.subs = [];
+        if (audioCtrl.el) {
+            try { audioCtrl.el.pause(); audioCtrl.el.src = ''; } catch (e) {}
+            audioCtrl.el = null;
             state.audio = null;
+        }
+        if (audioCtrl.ctx) {
+            try { audioCtrl.ctx.close(); } catch (e) {}
+            audioCtrl.ctx = null;
+            audioCtrl.srcNode = null;
+            audioCtrl.gainNode = null;
+            audioCtrl.webAudioOk = false;
         }
         if (state.playerNode && state.playerNode.parentNode) {
             state.playerNode.parentNode.removeChild(state.playerNode);
@@ -1693,7 +1962,9 @@
         applyClasses();
         var boot = function () {
             mountBackground();
-            if (cfg.musicUrl && state.user.music) createHeaderPlayer(cfg.musicUrl, cfg.musicName, cfg.musicVolume);
+            if (cfg.musicUrl && cfg.musicEnabled !== false && state.user.music) {
+                createHeaderPlayer(cfg.musicUrl, cfg.musicName, cfg.musicVolume);
+            }
             watchDom();
             startSnow();
             notify();
@@ -1715,7 +1986,9 @@
         if (next.snow && !next.reducedMotion) startSnow();
         else stopSnow();
         if (!next.music) destroyPlayer();
-        else if (state.cfg && state.cfg.musicUrl && !state.playerNode) createHeaderPlayer(state.cfg.musicUrl, state.cfg.musicName, state.cfg.musicVolume);
+        else if (state.cfg && state.cfg.musicUrl && state.cfg.musicEnabled !== false && !state.playerNode) {
+            createHeaderPlayer(state.cfg.musicUrl, state.cfg.musicName, state.cfg.musicVolume);
+        }
         notify();
         return getUserPrefs();
     }
@@ -1752,6 +2025,16 @@
         unduck: unduck,
         celebrate: celebrate,
         seasonalGreeting: seasonalGreeting,
+        audio: {
+            getState: getAudioState,
+            setVolume: setAudioVolume,
+            toggleMute: toggleAudioMute,
+            togglePlay: toggleAudioPlay,
+            subscribe: function (fn) {
+                audioCtrl.subs.push(fn);
+                return function () { audioCtrl.subs = audioCtrl.subs.filter(function (f) { return f !== fn; }); };
+            }
+        },
         subscribe: function (fn) {
             state.listeners.push(fn);
             return function () { state.listeners = state.listeners.filter(function (f) { return f !== fn; }); };

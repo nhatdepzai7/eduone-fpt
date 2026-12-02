@@ -28,6 +28,9 @@ async function handle(req, env) {
                     snowCaps: cfg.snowCaps,
                     petDecor: cfg.petDecor,
                     seasonalBg: cfg.seasonalBg,
+                    musicEnabled: cfg.musicEnabled,
+                    autoplayEnabled: cfg.autoplayEnabled,
+                    loopEnabled: cfg.loopEnabled,
                     musicUrl: cfg.musicUrl,
                     musicName: cfg.musicName,
                     musicVolume: cfg.musicVolume,
@@ -43,6 +46,7 @@ async function handle(req, env) {
                 headers: {
                     'Content-Type': audio.type,
                     'Content-Length': String(audio.bytes.byteLength),
+                    'Accept-Ranges': 'none',
                     'Cache-Control': 'public, max-age=86400'
                 }
             });

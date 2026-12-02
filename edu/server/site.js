@@ -95,7 +95,7 @@ function base64ToBytes(b64) {
 
 function cleanVolume(value) {
     const n = Number(value);
-    if (!Number.isFinite(n)) return 0.35;
+    if (!Number.isFinite(n)) return 0.15;
     return Math.round(Math.max(0, Math.min(1, n)) * 100) / 100;
 }
 
@@ -125,12 +125,15 @@ function defaultChristmas() {
         seasonalBg: true,
         startAt: '',
         endAt: '',
+        musicEnabled: true,
+        autoplayEnabled: true,
+        loopEnabled: true,
         musicUrl: '',
         musicName: '',
         musicType: '',
         musicSize: 0,
         musicChunks: 0,
-        musicVolume: 0.35,
+        musicVolume: 0.15,
         updated: 0
     };
 }
@@ -167,6 +170,9 @@ export async function readChristmas(env) {
             seasonalBg: d.seasonalBg !== false,
             startAt: cleanIso(d.startAt),
             endAt: cleanIso(d.endAt),
+            musicEnabled: d.musicEnabled !== false,
+            autoplayEnabled: d.autoplayEnabled !== false,
+            loopEnabled: d.loopEnabled !== false,
             musicUrl: clip(d.musicUrl, 240),
             musicName: clip(d.musicName, 120),
             musicType: clip(d.musicType, 40),
@@ -216,6 +222,9 @@ export async function saveChristmasSettings(env, input) {
         seasonalBg: d.seasonalBg != null ? !!d.seasonalBg : prev.seasonalBg,
         startAt: d.startAt !== undefined ? cleanIso(d.startAt) : prev.startAt,
         endAt: d.endAt !== undefined ? cleanIso(d.endAt) : prev.endAt,
+        musicEnabled: d.musicEnabled != null ? !!d.musicEnabled : prev.musicEnabled,
+        autoplayEnabled: d.autoplayEnabled != null ? !!d.autoplayEnabled : prev.autoplayEnabled,
+        loopEnabled: d.loopEnabled != null ? !!d.loopEnabled : prev.loopEnabled,
         musicVolume: d.musicVolume != null ? cleanVolume(d.musicVolume) : prev.musicVolume,
         updated: Date.now()
     });

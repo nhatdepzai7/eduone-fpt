@@ -9388,12 +9388,18 @@
             const [perm, setPerm] = useState(window.Notification ? Notification.permission : 'unsupported');
             const [xmasOn, setXmasOn] = useState(() => !!(window.FPassChristmas && window.FPassChristmas.isEnabled && window.FPassChristmas.isEnabled()));
             const [xmasPrefs, setXmasPrefs] = useState(() => (window.FPassChristmas && window.FPassChristmas.getUserPrefs ? window.FPassChristmas.getUserPrefs() : null));
+            const [xmasAudio, setXmasAudio] = useState(() => (window.FPassChristmas && window.FPassChristmas.audio ? window.FPassChristmas.audio.getState() : null));
             useEffect(() => {
-                if (!window.FPassChristmas || !window.FPassChristmas.subscribe) return undefined;
-                return window.FPassChristmas.subscribe(() => {
+                if (!window.FPassChristmas) return undefined;
+                const u1 = window.FPassChristmas.subscribe ? window.FPassChristmas.subscribe(() => {
                     setXmasOn(!!window.FPassChristmas.isEnabled());
                     setXmasPrefs(window.FPassChristmas.getUserPrefs());
-                });
+                    if (window.FPassChristmas.audio) setXmasAudio(window.FPassChristmas.audio.getState());
+                }) : null;
+                const u2 = window.FPassChristmas.audio && window.FPassChristmas.audio.subscribe
+                    ? window.FPassChristmas.audio.subscribe(setXmasAudio)
+                    : null;
+                return () => { if (u1) u1(); if (u2) u2(); };
             }, []);
             const setXmas = (patch) => {
                 if (!window.FPassChristmas || !window.FPassChristmas.setUserPrefs) return;
@@ -9419,8 +9425,8 @@
                         <PetToggle />
                         {obsidianOf(settingsFund) && <SkinPicker />}
                         {xmasOn && xmasPrefs && (
-                            <div className="rounded-2xl border border-line bg-surface2/60 p-3.5 space-y-2">
-                                <p className="text-xs font-bold uppercase tracking-[0.12em] text-primary">Giao diện Giáng Sinh (cá nhân)</p>
+                            <div className="xmas-settings-box rounded-2xl border border-line bg-surface2/60 p-3.5 space-y-2">
+                                <p className="xmas-settings-title text-xs font-bold uppercase tracking-[0.12em] text-primary">Giao diện Giáng Sinh (cá nhân)</p>
                                 {[
                                     ['music', 'Nhạc nền Giáng Sinh', 'Hiện trình phát nhạc nhỏ gọn trên thanh đầu trang'],
                                     ['snow', 'Hiệu ứng tuyết rơi', 'Tuyết 3 chiều nhẹ nhàng (xuyên click)'],
@@ -9436,6 +9442,18 @@
                                         <input type="checkbox" className="w-4 h-4 accent-[#A51D2D] shrink-0" checked={!!xmasPrefs[k]} onChange={(e) => setXmas({ [k]: e.target.checked })} />
                                     </label>
                                 ))}
+                                {xmasPrefs.music && xmasAudio && xmasAudio.ready && (
+                                    <div className="pt-2 mt-1 border-t border-line flex items-center gap-2.5">
+                                        <button type="button" className="btn btn-secondary btn-sm !px-2.5" onClick={() => window.FPassChristmas.audio.toggleMute()} aria-label={xmasAudio.muted ? 'Bật tiếng nhạc nền' : 'Tắt tiếng nhạc nền'}>
+                                            <Icon name={xmasAudio.muted ? 'mute' : 'volume'} size={14} />
+                                        </button>
+                                        <input type="range" min="0" max="100" step="1" className="flex-1 accent-[#A51D2D] cursor-pointer"
+                                            aria-label="Âm lượng nhạc nền Giáng Sinh"
+                                            value={Math.round((xmasAudio.muted ? 0 : xmasAudio.volume) * 100)}
+                                            onChange={(e) => window.FPassChristmas.audio.setVolume(Number(e.target.value) / 100)} />
+                                        <span className="tnum text-xs font-semibold text-ink2 w-9 text-right">{Math.round((xmasAudio.muted ? 0 : xmasAudio.volume) * 100)}%</span>
+                                    </div>
+                                )}
                             </div>
                         )}
                         <button type="button" className="hub-row" onClick={() => { onClose(); openBilling('code'); }}>

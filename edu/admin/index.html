@@ -1001,7 +1001,8 @@
                     enabled: false, intensity: 'balanced',
                     snow: true, snowPhysics: true, snowAccumulation: true, snowBrush: true,
                     lights: true, snowCaps: true, petDecor: true, seasonalBg: true,
-                    startAt: '', endAt: '', musicUrl: '', musicName: '', musicSize: 0, musicVolume: 0.35
+                    musicEnabled: true, autoplayEnabled: true, loopEnabled: true,
+                    startAt: '', endAt: '', musicUrl: '', musicName: '', musicSize: 0, musicVolume: 0.15
                 }, c || {});
                 setCfg(next);
                 setDraft({
@@ -1014,10 +1015,13 @@
                     snowCaps: next.snowCaps,
                     petDecor: next.petDecor,
                     seasonalBg: next.seasonalBg,
+                    musicEnabled: next.musicEnabled !== false,
+                    autoplayEnabled: next.autoplayEnabled !== false,
+                    loopEnabled: next.loopEnabled !== false,
                     startAt: next.startAt || '',
                     endAt: next.endAt || ''
                 });
-                setVol(Math.round((typeof next.musicVolume === 'number' ? next.musicVolume : 0.35) * 100));
+                setVol(Math.round((typeof next.musicVolume === 'number' ? next.musicVolume : 0.15) * 100));
             };
 
             useEffect(() => {
@@ -1311,18 +1315,47 @@
                                         </button>
                                     </div>
                                 </div>
-                                <audio ref={audioRef} key={cfg.musicUrl} controls preload="metadata" src={cfg.musicUrl}
+                                <audio ref={audioRef} key={cfg.musicUrl} controls loop={!!(draft && draft.loopEnabled)} preload="metadata" src={cfg.musicUrl}
                                     onLoadedMetadata={(e) => { e.currentTarget.volume = Math.max(0, Math.min(1, vol / 100)); }}
                                     className="w-full h-10" />
                                 <div className="flex flex-wrap items-center gap-3 pt-1 border-t border-emerald-200/70">
                                     <label htmlFor="xmas-vol" className="text-sm font-semibold text-slate-800 shrink-0">Âm lượng mặc định:</label>
                                     <input id="xmas-vol" type="range" min="0" max="100" step="1" value={vol}
-                                        onChange={(e) => setVol(Number(e.target.value))}
+                                        onChange={(e) => {
+                                            const v = Number(e.target.value);
+                                            setVol(v);
+                                            if (audioRef.current) audioRef.current.volume = Math.max(0, Math.min(1, v / 100));
+                                        }}
                                         className="flex-1 min-w-[140px] accent-[#A51D2D] cursor-pointer" />
                                     <span className="tnum text-sm font-bold text-slate-900 w-11 text-right">{vol}%</span>
                                     <button type="button" disabled={busy || vol === savedVol} onClick={saveVolume}
                                         className="min-h-[38px] px-3.5 rounded-xl bg-indigo-700 text-white font-semibold text-sm hover:bg-indigo-800 disabled:opacity-50">
                                         {vol === savedVol ? 'Đã lưu' : 'Lưu âm lượng'}
+                                    </button>
+                                </div>
+                                {draft && (
+                                    <div className="grid sm:grid-cols-3 gap-2 pt-2 border-t border-emerald-200/70">
+                                        {[
+                                            ['musicEnabled', 'Bật nhạc toàn hệ thống', 'Tắt nếu chỉ muốn dùng giao diện Noel'],
+                                            ['autoplayEnabled', 'Tự động phát nhạc', 'Phát ngay hoặc sau chạm đầu tiên'],
+                                            ['loopEnabled', 'Lặp lại bài hát', 'Phát lặp liên tục không ngắt quãng']
+                                        ].map(([k, title, desc]) => (
+                                            <label key={k} className="flex items-start gap-2.5 rounded-xl border border-emerald-200/80 bg-white/80 p-2.5 cursor-pointer">
+                                                <input type="checkbox" checked={!!draft[k]}
+                                                    onChange={(e) => setDraft((d) => Object.assign({}, d, { [k]: e.target.checked }))}
+                                                    className="mt-0.5 w-4 h-4 accent-[#A51D2D] shrink-0" />
+                                                <span className="min-w-0">
+                                                    <span className="block text-xs font-semibold text-slate-900">{title}</span>
+                                                    <span className="block text-[11px] text-slate-500">{desc}</span>
+                                                </span>
+                                            </label>
+                                        ))}
+                                    </div>
+                                )}
+                                <div className="flex justify-end pt-1">
+                                    <button type="button" disabled={busy} onClick={saveSettings}
+                                        className="min-h-[36px] px-3.5 rounded-xl bg-[#A51D2D] text-white font-semibold text-xs hover:bg-[#801B2C] disabled:opacity-50">
+                                        Lưu cấu hình nhạc
                                     </button>
                                 </div>
                             </div>
