@@ -3,7 +3,7 @@ import { clearCookie, loginAdmin, logoutAdmin, requireAdmin, sessionCookie, sess
 import { OFFICIAL_BODY, addQuestions, deleteOfficial, deleteQuestion, listOfficialForAdmin, listPending, publishPending, rejectPending, saveOfficial, saveQuestion, takePending } from './exams-store.js';
 import { clientIp, fail, json, mount, sameOrigin } from './http.js';
 import { adjustAiGrant, adjustQuota, listQuotas, listTransactions } from './ledger.js';
-import { commitChristmasAudio, deleteChristmasAudio, readChristmas, readGuide, saveChristmasToggle, saveChristmasVolume, saveGuide, uploadChristmasChunk } from './site.js';
+import { commitChristmasAudio, deleteChristmasAudio, readChristmas, readGuide, resetChristmasSettings, saveChristmasSettings, saveChristmasToggle, saveChristmasVolume, saveGuide, uploadChristmasChunk } from './site.js';
 import { recordVisit, visitHistory } from './visits.js';
 
 export async function handleLogin(req, env) {
@@ -189,6 +189,8 @@ export async function handleChristmas(req, env) {
         const op = body && body.op;
         if (op === 'toggle') return json(200, { christmas: await saveChristmasToggle(env, !!body.enabled) });
         if (op === 'volume') return json(200, { christmas: await saveChristmasVolume(env, body.volume) });
+        if (op === 'settings') return json(200, { christmas: await saveChristmasSettings(env, body) });
+        if (op === 'reset') return json(200, { christmas: await resetChristmasSettings(env) });
         if (op === 'upload-chunk') return json(200, await uploadChristmasChunk(env, body));
         if (op === 'upload-commit') return json(200, { christmas: await commitChristmasAudio(env, body) });
         if (op === 'delete-music') return json(200, { christmas: await deleteChristmasAudio(env) });

@@ -986,6 +986,7 @@
 
         const ChristmasTab = ({ token, onAuth }) => {
             const [cfg, setCfg] = useState(null);
+            const [draft, setDraft] = useState(null);
             const [vol, setVol] = useState(35);
             const [busy, setBusy] = useState(false);
             const [progress, setProgress] = useState(0);
@@ -995,13 +996,29 @@
             const fileRef = React.useRef(null);
             const audioRef = React.useRef(null);
 
+            const applyCfg = (c) => {
+                const next = Object.assign({
+                    enabled: false, intensity: 'balanced',
+                    snow: true, lights: true, snowCaps: true, petDecor: true, seasonalBg: true,
+                    startAt: '', endAt: '', musicUrl: '', musicName: '', musicSize: 0, musicVolume: 0.35
+                }, c || {});
+                setCfg(next);
+                setDraft({
+                    intensity: next.intensity,
+                    snow: next.snow,
+                    lights: next.lights,
+                    snowCaps: next.snowCaps,
+                    petDecor: next.petDecor,
+                    seasonalBg: next.seasonalBg,
+                    startAt: next.startAt || '',
+                    endAt: next.endAt || ''
+                });
+                setVol(Math.round((typeof next.musicVolume === 'number' ? next.musicVolume : 0.35) * 100));
+            };
+
             useEffect(() => {
                 api(token, '/api/desk?action=christmas')
-                    .then((data) => {
-                        const c = data.christmas || { enabled: false, musicUrl: '', musicName: '', musicSize: 0, musicVolume: 0.35 };
-                        setCfg(c);
-                        setVol(Math.round((typeof c.musicVolume === 'number' ? c.musicVolume : 0.35) * 100));
-                    })
+                    .then((data) => applyCfg(data.christmas))
                     .catch((e) => { if (e.auth) onAuth(); else setError(e.message); });
             }, []);
 
@@ -1015,10 +1032,39 @@
                 setBusy(true); setError(''); setInfo('');
                 try {
                     const data = await api(token, '/api/desk?action=christmas', { op: 'toggle', enabled: next });
-                    setCfg(data.christmas);
+                    applyCfg(data.christmas);
                     setInfo(next
-                        ? 'Đã BẬT Giao diện Giáng Sinh cho toàn bộ website (trang chủ & /app). Thay đổi có hiệu lực sau tối đa 30 giây.'
+                        ? 'Đã BẬT Giao diện Giáng Sinh (V2) cho toàn bộ website. Thay đổi có hiệu lực sau tối đa 30 giây.'
                         : 'Đã TẮT Giao diện Giáng Sinh. Website trở về giao diện mặc định.');
+                } catch (err) {
+                    if (err.auth) onAuth(); else setError(err.message);
+                } finally {
+                    setBusy(false);
+                }
+            };
+
+            const saveSettings = async () => {
+                if (!cfg || !draft || busy) return;
+                setBusy(true); setError(''); setInfo('');
+                try {
+                    const data = await api(token, '/api/desk?action=christmas', Object.assign({ op: 'settings', musicVolume: vol / 100 }, draft));
+                    applyCfg(data.christmas);
+                    setInfo('Đã lưu cấu hình Christmas Control Center.');
+                } catch (err) {
+                    if (err.auth) onAuth(); else setError(err.message);
+                } finally {
+                    setBusy(false);
+                }
+            };
+
+            const resetSettings = async () => {
+                if (!cfg || busy) return;
+                if (!confirm('Khôi phục cài đặt hiệu ứng về Balanced mặc định? (Giữ nguyên bài nhạc hiện tại)')) return;
+                setBusy(true); setError(''); setInfo('');
+                try {
+                    const data = await api(token, '/api/desk?action=christmas', { op: 'reset' });
+                    applyCfg(data.christmas);
+                    setInfo('Đã khôi phục cấu hình hiệu ứng về Balanced mặc định.');
                 } catch (err) {
                     if (err.auth) onAuth(); else setError(err.message);
                 } finally {
@@ -1031,8 +1077,7 @@
                 setBusy(true); setError(''); setInfo('');
                 try {
                     const data = await api(token, '/api/desk?action=christmas', { op: 'volume', volume: vol / 100 });
-                    setCfg(data.christmas);
-                    setVol(Math.round((data.christmas.musicVolume != null ? data.christmas.musicVolume : vol / 100) * 100));
+                    applyCfg(data.christmas);
                     setInfo('Đã lưu âm lượng mặc định ' + vol + '% cho người dùng.');
                 } catch (err) {
                     if (err.auth) onAuth(); else setError(err.message);
@@ -1081,7 +1126,7 @@
                         type: file.type || '',
                         size: file.size
                     });
-                    setCfg(data.christmas);
+                    applyCfg(data.christmas);
                     setProgress(100);
                     setInfo('Đã tải lên và kích hoạt nhạc nền "' + name + '".');
                 } catch (err) {
@@ -1099,7 +1144,7 @@
                 setBusy(true); setError(''); setInfo('');
                 try {
                     const data = await api(token, '/api/desk?action=christmas', { op: 'delete-music' });
-                    setCfg(data.christmas);
+                    applyCfg(data.christmas);
                     setInfo('Đã xóa nhạc nền Giáng Sinh.');
                 } catch (err) {
                     if (err.auth) onAuth(); else setError(err.message);
@@ -1108,8 +1153,16 @@
                 }
             };
 
-            if (!cfg) return <p className="text-slate-600">{error || 'Đang tải…'}</p>;
+            if (!cfg || !draft) return <p className="text-slate-600">{error || 'Đang tải…'}</p>;
             const savedVol = Math.round((typeof cfg.musicVolume === 'number' ? cfg.musicVolume : 0.35) * 100);
+            const setField = (k, v) => setDraft((d) => Object.assign({}, d, { [k]: v }));
+            const FEATURE_ROWS = [
+                ['snow', 'Tuyết rơi 3 chiều (Depth of Field)', 'Canvas 3 lớp xa–gần, tự giảm mật độ khi vào chế độ học/thi'],
+                ['lights', 'Dây đèn Giáng Sinh Header & Pet', 'Ánh vàng ấm #FFE4AA/#F8B229 nhấp nháy chậm dịu'],
+                ['snowCaps', 'Tuyết đọng trên mép thẻ (Snow Cap)', 'Phủ nhẹ tự nhiên lên các thẻ lớn (Bản sắc, Lịch học...)'],
+                ['petDecor', 'Phụ kiện Pet mùa đông', 'Khăn quàng cổ đỏ sọc vàng & lời thoại ấm áp theo mùa'],
+                ['seasonalBg', 'Không gian nền mùa đông đa tầng', 'Gradient khí quyển + silhouette rừng thông + bokeh champagne']
+            ];
             return (
                 <div className="space-y-4">
                     <section className="bg-white rounded-2xl border border-slate-200 p-5">
@@ -1118,21 +1171,109 @@
                                 <img src="/public/stickers/logo-noel.png" alt="Logo FPass Noel" className="h-12 w-12 object-contain rounded-xl bg-rose-50 p-1.5 border border-rose-200 shrink-0" />
                                 <div className="min-w-0">
                                     <div className="flex flex-wrap items-center gap-2">
-                                        <h2 className="font-bold text-lg text-slate-900">Giao diện Giáng Sinh (Christmas Mode)</h2>
+                                        <h2 className="font-bold text-lg text-slate-900">Christmas Control Center · V2</h2>
                                         <span className={'inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-bold ' + (cfg.enabled ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-100 text-slate-600')}>
                                             {cfg.enabled ? 'Đang BẬT' : 'Đang TẮT'}
                                         </span>
                                     </div>
-                                    <p className="text-sm text-slate-600 mt-0.5">Khi bật: tự đổi màu sắc Noel tinh tế, logo FPass đội mũ ông già Noel, hiệu ứng tuyết rơi mượt và hiện trình phát nhạc nền cho người dùng.</p>
+                                    <p className="text-sm text-slate-600 mt-0.5">Cozy Winter Study Space — 2 bảng màu riêng biệt cho Eco (Winter Morning) và Obsidian (Midnight Christmas).</p>
                                 </div>
                             </div>
                             <button type="button" role="switch" aria-checked={cfg.enabled} disabled={busy} onClick={toggle}
-                                className={'relative inline-flex h-9 w-16 shrink-0 items-center rounded-full transition-colors cursor-pointer disabled:opacity-60 ' + (cfg.enabled ? 'bg-rose-700' : 'bg-slate-300')}
+                                className={'relative inline-flex h-9 w-16 shrink-0 items-center rounded-full transition-colors cursor-pointer disabled:opacity-60 ' + (cfg.enabled ? 'bg-[#A51D2D]' : 'bg-slate-300')}
                                 aria-label="Bật hoặc tắt Giao diện Giáng Sinh">
                                 <span className={'inline-block h-7 w-7 transform rounded-full bg-white shadow-md transition-transform ' + (cfg.enabled ? 'translate-x-8' : 'translate-x-1')} />
                             </button>
                         </div>
                         {cfg.updated > 0 && <p className="text-xs text-slate-500 mt-3">Cập nhật lần cuối: <span className="tnum">{when(cfg.updated)}</span></p>}
+                    </section>
+
+                    <section className="bg-white rounded-2xl border border-slate-200 p-5 space-y-5">
+                        <div className="flex flex-wrap items-center justify-between gap-3">
+                            <div>
+                                <h3 className="font-bold text-slate-900">Cường độ & Thành phần trang trí</h3>
+                                <p className="text-sm text-slate-600">Kiểm soát chi tiết từng lớp hiệu ứng để giữ giao diện tinh tế và tập trung.</p>
+                            </div>
+                            <div className="inline-flex rounded-xl bg-slate-100 p-1 gap-1" role="radiogroup" aria-label="Cường độ hiệu ứng">
+                                {[['minimal', 'Minimal'], ['balanced', 'Balanced'], ['immersive', 'Immersive']].map(([id, label]) => (
+                                    <button key={id} type="button" role="radio" aria-checked={draft.intensity === id}
+                                        onClick={() => setField('intensity', id)}
+                                        className={'px-3.5 py-1.5 rounded-lg text-xs font-bold transition-colors ' + (draft.intensity === id ? 'bg-[#A51D2D] text-white shadow-sm' : 'text-slate-600 hover:text-slate-900')}>
+                                        {label}
+                                    </button>
+                                ))}
+                            </div>
+                        </div>
+
+                        <div className="grid sm:grid-cols-2 gap-2.5">
+                            {FEATURE_ROWS.map(([key, title, desc]) => (
+                                <label key={key} className="flex items-start justify-between gap-3 rounded-xl border border-slate-200 p-3 cursor-pointer hover:bg-slate-50">
+                                    <span className="min-w-0">
+                                        <span className="block text-sm font-semibold text-slate-900">{title}</span>
+                                        <span className="block text-xs text-slate-500 mt-0.5">{desc}</span>
+                                    </span>
+                                    <input type="checkbox" checked={!!draft[key]} onChange={(e) => setField(key, e.target.checked)}
+                                        className="mt-1 h-5 w-5 accent-[#A51D2D] shrink-0" />
+                                </label>
+                            ))}
+                        </div>
+
+                        <div className="grid sm:grid-cols-2 gap-3 pt-1">
+                            <label className="text-sm font-medium text-slate-700">
+                                Thời gian tự động BẬT (tùy chọn)
+                                <input type="datetime-local" value={draft.startAt} onChange={(e) => setField('startAt', e.target.value)} className="field mt-1 text-sm" />
+                            </label>
+                            <label className="text-sm font-medium text-slate-700">
+                                Thời gian tự động TẮT (tùy chọn)
+                                <input type="datetime-local" value={draft.endAt} onChange={(e) => setField('endAt', e.target.value)} className="field mt-1 text-sm" />
+                            </label>
+                        </div>
+
+                        <div className="grid sm:grid-cols-2 gap-3">
+                            <div className="rounded-2xl p-4 border" style={{ background: 'linear-gradient(135deg, #FAFCFF 0%, #E8EFF8 65%, #FFF7E8 100%)', borderColor: '#DCE6F1' }}>
+                                <div className="flex items-center justify-between">
+                                    <span className="text-[11px] font-bold uppercase tracking-widest" style={{ color: '#24543F' }}>Preview · Eco Winter Morning</span>
+                                    <span className="h-2.5 w-2.5 rounded-full" style={{ background: '#D6B46A' }} />
+                                </div>
+                                <div className="mt-2.5 rounded-xl bg-white p-3 shadow-sm border border-[#DCE6F1]">
+                                    <p className="text-xs font-bold" style={{ color: '#172033' }}>Một mùa đông ấm áp, một ngày tiến bộ.</p>
+                                    <div className="mt-2 h-2 rounded-full bg-[#E8EFF8] overflow-hidden">
+                                        <div className="h-full w-3/5 rounded-full" style={{ background: 'repeating-linear-gradient(-45deg, #A51D2D 0 6px, #FFF7E8 6px 11px)' }} />
+                                    </div>
+                                    <div className="mt-2.5 flex gap-2">
+                                        <span className="px-2.5 py-1 rounded-lg text-[11px] font-bold text-white" style={{ background: '#A51D2D' }}>Học ngay</span>
+                                        <span className="px-2.5 py-1 rounded-lg text-[11px] font-semibold" style={{ background: '#E8EFF8', color: '#24543F' }}>Cường độ: {draft.intensity}</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div className="rounded-2xl p-4 border" style={{ background: 'linear-gradient(135deg, #080F1C 0%, #101722 55%, #174D3B 100%)', borderColor: 'rgba(231, 199, 128, .35)' }}>
+                                <div className="flex items-center justify-between">
+                                    <span className="text-[11px] font-bold uppercase tracking-widest" style={{ color: '#E7C780' }}>Preview · Obsidian Midnight</span>
+                                    <span className="h-2.5 w-2.5 rounded-full" style={{ background: '#FFE4AA', boxShadow: '0 0 8px #FFE4AA' }} />
+                                </div>
+                                <div className="mt-2.5 rounded-xl p-3 border" style={{ background: '#172231', borderColor: 'rgba(231, 199, 128, .28)' }}>
+                                    <p className="text-xs font-bold" style={{ color: '#F1F4F8' }}>Giáng Sinh này, thêm một chút giỏi hơn.</p>
+                                    <div className="mt-2 h-2 rounded-full bg-white/10 overflow-hidden">
+                                        <div className="h-full w-3/5 rounded-full" style={{ background: 'repeating-linear-gradient(-45deg, #B72D40 0 6px, #E7C780 6px 11px)' }} />
+                                    </div>
+                                    <div className="mt-2.5 flex gap-2">
+                                        <span className="px-2.5 py-1 rounded-lg text-[11px] font-bold" style={{ background: '#E7C780', color: '#080F1C' }}>Học ngay</span>
+                                        <span className="px-2.5 py-1 rounded-lg text-[11px] font-semibold" style={{ background: 'rgba(23, 77, 59, .6)', color: '#FFE4AA' }}>Black &amp; Gold</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div className="flex flex-wrap gap-2 pt-1">
+                            <button type="button" disabled={busy} onClick={saveSettings}
+                                className="min-h-[42px] px-5 rounded-xl bg-indigo-700 text-white font-semibold text-sm hover:bg-indigo-800 disabled:opacity-60">
+                                {busy ? 'Đang lưu…' : 'Lưu cấu hình'}
+                            </button>
+                            <button type="button" disabled={busy} onClick={resetSettings}
+                                className="min-h-[42px] px-4 rounded-xl border border-slate-300 bg-white font-semibold text-sm text-slate-700 hover:bg-slate-50 disabled:opacity-60">
+                                Khôi phục mặc định
+                            </button>
+                        </div>
                     </section>
 
                     <section className="bg-white rounded-2xl border border-slate-200 p-5 space-y-4">
@@ -1170,7 +1311,7 @@
                                     <label htmlFor="xmas-vol" className="text-sm font-semibold text-slate-800 shrink-0">Âm lượng mặc định:</label>
                                     <input id="xmas-vol" type="range" min="0" max="100" step="1" value={vol}
                                         onChange={(e) => setVol(Number(e.target.value))}
-                                        className="flex-1 min-w-[140px] accent-rose-700 cursor-pointer" />
+                                        className="flex-1 min-w-[140px] accent-[#A51D2D] cursor-pointer" />
                                     <span className="tnum text-sm font-bold text-slate-900 w-11 text-right">{vol}%</span>
                                     <button type="button" disabled={busy || vol === savedVol} onClick={saveVolume}
                                         className="min-h-[38px] px-3.5 rounded-xl bg-indigo-700 text-white font-semibold text-sm hover:bg-indigo-800 disabled:opacity-50">
@@ -1200,7 +1341,7 @@
                                     <span className="tnum">{progress}%</span>
                                 </div>
                                 <div className="h-2 rounded-full bg-slate-200 overflow-hidden">
-                                    <div className="h-full bg-rose-700 transition-all duration-150" style={{ width: progress + '%' }} />
+                                    <div className="h-full bg-[#A51D2D] transition-all duration-150" style={{ width: progress + '%' }} />
                                 </div>
                             </div>
                         )}

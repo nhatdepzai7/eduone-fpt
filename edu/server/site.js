@@ -99,9 +99,29 @@ function cleanVolume(value) {
     return Math.round(Math.max(0, Math.min(1, n)) * 100) / 100;
 }
 
+function cleanIntensity(value) {
+    const v = String(value || '').toLowerCase().trim();
+    return (v === 'minimal' || v === 'balanced' || v === 'immersive') ? v : 'balanced';
+}
+
+function cleanIso(value) {
+    const s = clip(value, 32);
+    if (!s) return '';
+    const t = Date.parse(s);
+    return Number.isFinite(t) ? s : '';
+}
+
 function defaultChristmas() {
     return {
         enabled: false,
+        intensity: 'balanced',
+        snow: true,
+        lights: true,
+        snowCaps: true,
+        petDecor: true,
+        seasonalBg: true,
+        startAt: '',
+        endAt: '',
         musicUrl: '',
         musicName: '',
         musicType: '',
@@ -112,6 +132,20 @@ function defaultChristmas() {
     };
 }
 
+export function isChristmasActive(cfg) {
+    if (!cfg || !cfg.enabled) return false;
+    const now = Date.now();
+    if (cfg.startAt) {
+        const s = Date.parse(cfg.startAt);
+        if (Number.isFinite(s) && now < s) return false;
+    }
+    if (cfg.endAt) {
+        const e = Date.parse(cfg.endAt);
+        if (Number.isFinite(e) && now > e) return false;
+    }
+    return true;
+}
+
 export async function readChristmas(env) {
     const raw = await redisCommand(env, ['GET', XMAS_KEY]);
     if (!raw || typeof raw !== 'string') return defaultChristmas();
@@ -119,6 +153,14 @@ export async function readChristmas(env) {
         const d = JSON.parse(raw);
         return {
             enabled: d.enabled === true,
+            intensity: cleanIntensity(d.intensity),
+            snow: d.snow !== false,
+            lights: d.lights !== false,
+            snowCaps: d.snowCaps !== false,
+            petDecor: d.petDecor !== false,
+            seasonalBg: d.seasonalBg !== false,
+            startAt: cleanIso(d.startAt),
+            endAt: cleanIso(d.endAt),
             musicUrl: clip(d.musicUrl, 240),
             musicName: clip(d.musicName, 120),
             musicType: clip(d.musicType, 40),
@@ -146,6 +188,42 @@ export async function saveChristmasVolume(env, volume) {
     const prev = await readChristmas(env);
     const next = Object.assign({}, prev, {
         musicVolume: cleanVolume(volume),
+        updated: Date.now()
+    });
+    await redisCommand(env, ['SET', XMAS_KEY, JSON.stringify(next)]);
+    return next;
+}
+
+export async function saveChristmasSettings(env, input) {
+    const prev = await readChristmas(env);
+    const d = input && typeof input === 'object' ? input : {};
+    const next = Object.assign({}, prev, {
+        enabled: d.enabled != null ? !!d.enabled : prev.enabled,
+        intensity: d.intensity != null ? cleanIntensity(d.intensity) : prev.intensity,
+        snow: d.snow != null ? !!d.snow : prev.snow,
+        lights: d.lights != null ? !!d.lights : prev.lights,
+        snowCaps: d.snowCaps != null ? !!d.snowCaps : prev.snowCaps,
+        petDecor: d.petDecor != null ? !!d.petDecor : prev.petDecor,
+        seasonalBg: d.seasonalBg != null ? !!d.seasonalBg : prev.seasonalBg,
+        startAt: d.startAt !== undefined ? cleanIso(d.startAt) : prev.startAt,
+        endAt: d.endAt !== undefined ? cleanIso(d.endAt) : prev.endAt,
+        musicVolume: d.musicVolume != null ? cleanVolume(d.musicVolume) : prev.musicVolume,
+        updated: Date.now()
+    });
+    await redisCommand(env, ['SET', XMAS_KEY, JSON.stringify(next)]);
+    return next;
+}
+
+export async function resetChristmasSettings(env) {
+    const prev = await readChristmas(env);
+    const base = defaultChristmas();
+    const next = Object.assign({}, base, {
+        enabled: prev.enabled,
+        musicUrl: prev.musicUrl,
+        musicName: prev.musicName,
+        musicType: prev.musicType,
+        musicSize: prev.musicSize,
+        musicChunks: prev.musicChunks,
         updated: Date.now()
     });
     await redisCommand(env, ['SET', XMAS_KEY, JSON.stringify(next)]);

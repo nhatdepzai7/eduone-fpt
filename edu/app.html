@@ -1778,6 +1778,7 @@
                     if (summary.todayCount === 1) { showReward(summary.streak); return; }
                     const goal = summary.rank.next == null ? String(summary.total) : (summary.total + '/' + summary.rank.next);
                     if (toast) toast('+1 phiếu · ' + line + ' · ' + goal, 'success', 2800);
+                    if (window.FPassChristmas && window.FPassChristmas.celebrate) window.FPassChristmas.celebrate();
                 }).catch(() => { if (toast) toast('+1 phiếu · ' + line, 'success', 2800); });
             }).catch(() => {});
         };
@@ -2220,6 +2221,11 @@
                 u.rate = rate || 0.8;
                 u.volume = 1;
                 heldUtterance = u;
+                if (window.FPassChristmas && window.FPassChristmas.duck) {
+                    window.FPassChristmas.duck(Math.max(1800, String(text).length * 95));
+                    u.onend = () => window.FPassChristmas.unduck && window.FPassChristmas.unduck();
+                    u.onerror = () => window.FPassChristmas.unduck && window.FPassChristmas.unduck();
+                }
                 try { synth.resume(); } catch (e) {}
                 try { synth.speak(u); } catch (e) {}
             };
@@ -6869,6 +6875,10 @@
                         <div>
                             <p className="text-sm font-medium capitalize text-muted">{dateText}</p>
                             <div className="mt-0.5"><IdentityGreeting greet={greetOf(new Date(now))} name={name} /></div>
+                            <p className="xmas-hero-msg">
+                                <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l2.4 7.2L22 12l-7.6 2.8L12 22l-2.4-7.2L2 12l7.6-2.8z"/></svg>
+                                <span>{window.FPassChristmas && window.FPassChristmas.seasonalGreeting ? window.FPassChristmas.seasonalGreeting() : 'Một mùa đông ấm áp, một ngày tiến bộ.'}</span>
+                            </p>
                         </div>
                         <HeroStats done={doneCount} total={active.length} />
                     </div>
@@ -9342,6 +9352,19 @@
                 onClose();
             };
             const [perm, setPerm] = useState(window.Notification ? Notification.permission : 'unsupported');
+            const [xmasOn, setXmasOn] = useState(() => !!(window.FPassChristmas && window.FPassChristmas.isEnabled && window.FPassChristmas.isEnabled()));
+            const [xmasPrefs, setXmasPrefs] = useState(() => (window.FPassChristmas && window.FPassChristmas.getUserPrefs ? window.FPassChristmas.getUserPrefs() : null));
+            useEffect(() => {
+                if (!window.FPassChristmas || !window.FPassChristmas.subscribe) return undefined;
+                return window.FPassChristmas.subscribe(() => {
+                    setXmasOn(!!window.FPassChristmas.isEnabled());
+                    setXmasPrefs(window.FPassChristmas.getUserPrefs());
+                });
+            }, []);
+            const setXmas = (patch) => {
+                if (!window.FPassChristmas || !window.FPassChristmas.setUserPrefs) return;
+                setXmasPrefs(window.FPassChristmas.setUserPrefs(patch));
+            };
             const account = Store.prefs.get('googleUser', null);
             const [leaving, setLeaving] = useState(false);
             const permLabel = perm === 'granted' ? 'Đã bật' : perm === 'denied' ? 'Bị chặn' : perm === 'unsupported' ? 'Không hỗ trợ' : 'Bật';
@@ -9361,6 +9384,26 @@
                         </div>
                         <PetToggle />
                         {obsidianOf(settingsFund) && <SkinPicker />}
+                        {xmasOn && xmasPrefs && (
+                            <div className="rounded-2xl border border-line bg-surface2/60 p-3.5 space-y-2">
+                                <p className="text-xs font-bold uppercase tracking-[0.12em] text-primary">Giao diện Giáng Sinh (cá nhân)</p>
+                                {[
+                                    ['music', 'Nhạc nền Giáng Sinh', 'Hiện trình phát nhạc nhỏ gọn trên thanh đầu trang'],
+                                    ['snow', 'Hiệu ứng tuyết rơi', 'Tuyết 3 chiều nhẹ nhàng (xuyên click)'],
+                                    ['seasonalBg', 'Hình nền Giáng Sinh', 'Không gian mùa đông phía sau và thẻ đồng hồ'],
+                                    ['reducedMotion', 'Giảm chuyển động', 'Tắt chuyển động tuyết, đèn nháy và hiệu ứng'],
+                                    ['focusMode', 'Chế độ tập trung', 'Ẩn bớt hiệu ứng trang trí khi đang học']
+                                ].map(([k, title, desc]) => (
+                                    <label key={k} className="flex items-center justify-between gap-3 py-1 cursor-pointer">
+                                        <span className="min-w-0">
+                                            <span className="block text-sm font-semibold text-ink">{title}</span>
+                                            <span className="block text-xs text-ink2">{desc}</span>
+                                        </span>
+                                        <input type="checkbox" className="w-4 h-4 accent-[#A51D2D] shrink-0" checked={!!xmasPrefs[k]} onChange={(e) => setXmas({ [k]: e.target.checked })} />
+                                    </label>
+                                ))}
+                            </div>
+                        )}
                         <button type="button" className="hub-row" onClick={() => { onClose(); openBilling('code'); }}>
                             <span className="bill-stat-ic"><Icon name="gem" size={18} /></span>
                             <span className="min-w-0 flex-1 text-left">
@@ -10274,6 +10317,10 @@
                         <button type="button" className="side-link" onClick={() => setGuideOpen(true)}><Icon name="play" size={18} /> Video hướng dẫn</button>
                         <button type="button" className="side-link" onClick={openSupport}><Icon name="headset" size={18} /> Hỗ trợ & FAQ</button>
                         <button type="button" className="side-link" onClick={openFeedback}><Icon name="bulb" size={18} /> Góp ý</button>
+                    </div>
+                    <div className="xmas-side-foot" aria-hidden="true">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M12 2L6 10h4l-5 8h14l-5-8h4L12 2z"/><path d="M12 18v4"/></svg>
+                        <span>Christmas Edition</span>
                     </div>
                 </>
             );

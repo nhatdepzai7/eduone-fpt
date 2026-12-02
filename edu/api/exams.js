@@ -1,6 +1,6 @@
 import { listOfficial } from '../server/exams-store.js';
 import { fail, json, mount, sameOrigin } from '../server/http.js';
-import { readChristmas, readChristmasAudio, readGuide } from '../server/site.js';
+import { isChristmasActive, readChristmas, readChristmasAudio, readGuide } from '../server/site.js';
 
 function only(req) {
     try {
@@ -18,7 +18,13 @@ async function handle(req, env) {
             const cfg = await readChristmas(env);
             return json(200, {
                 christmas: {
-                    enabled: cfg.enabled,
+                    enabled: isChristmasActive(cfg),
+                    intensity: cfg.intensity,
+                    snow: cfg.snow,
+                    lights: cfg.lights,
+                    snowCaps: cfg.snowCaps,
+                    petDecor: cfg.petDecor,
+                    seasonalBg: cfg.seasonalBg,
                     musicUrl: cfg.musicUrl,
                     musicName: cfg.musicName,
                     musicVolume: cfg.musicVolume,
