@@ -1957,7 +1957,7 @@
             }, [pick]);
             const choose = (option, locked) => pickIdentity(option, locked, () => setPick(false));
             return (
-                <section className="card p-4 text-left sm:p-5" aria-label="Bản sắc hôm nay" ref={box}>
+                <section className="card xmas-snow-card p-4 text-left sm:p-5" aria-label="Bản sắc hôm nay" ref={box}>
                     <p className="text-xs font-semibold tracking-[0.14em] text-muted">BẢN SẮC</p>
                     <h2 className="mt-0.5">
                         <button type="button" onClick={() => setPick(v => !v)} aria-expanded={pick} aria-haspopup="dialog" onMouseDown={(e) => e.preventDefault()} className="identity-title text-left text-lg font-bold leading-tight text-ink sm:text-xl">{name}</button>
@@ -1978,11 +1978,11 @@
                                         : <>{summary.total}/{rank.next} phiếu <span aria-hidden="true">→</span> <b className="font-semibold text-[#4338CA]">Cấp {rank.level + 1}: {rankName(rank.level + 1)}</b></>}</span>
                                 </div>
                                 <div className="mt-1.5 h-2 overflow-hidden rounded-full bg-[#E2E8F0]" role="progressbar" aria-valuemin={0} aria-valuemax={rank.next == null ? summary.total : rank.next} aria-valuenow={summary.total} aria-label={rank.next == null ? 'Đã đạt cấp cao nhất' : 'Tiến độ tới cấp ' + (rank.level + 1)}>
-                                    <div className="h-full rounded-full bg-[#4338CA]" style={{ width: (progress * 100) + '%' }} />
+                                    <div className="xmas-candy-bar h-full rounded-full bg-[#4338CA]" style={{ width: (progress * 100) + '%' }} />
                                 </div>
                             </div>
                             <div>
-                                <p className="mb-1.5 text-xs text-ink2">Tuần này · chuỗi <b className="tnum font-semibold text-ink">{pulse.streak}</b> ngày</p>
+                                <p className="mb-1.5 text-xs text-ink2">Tuần này · <span className="xmas-streak-glow">chuỗi <b className="tnum font-semibold text-ink">{pulse.streak}</b> ngày</span></p>
                                 <ol className="week-dots" aria-label={'Tuần này, ' + week.filter(d => d.on).length + ' ngày có phiếu'}>
                                     {week.map(d => (
                                         <li key={d.date} className={(d.on ? 'is-on' : '') + (d.today ? ' is-today' : '') + (d.future ? ' is-future' : '')} title={d.date + (d.on ? ' · có phiếu' : '')}>
@@ -5737,6 +5737,12 @@
             return (
                 <svg className={'ck-buddy b-' + kind + ' mood-' + m + (still ? ' is-static' : '')} viewBox="0 0 120 100" aria-hidden="true" focusable="false">
                     <g className="pet-body">{PET_BASE[kind]}</g>
+                    <g className="xmas-pet-scarf">
+                        <path d="M36 80 Q60 91 84 80 L82 87 Q60 97 38 87 Z" fill="#C81E1E" stroke="#7F1D1D" strokeWidth="1.6" strokeLinejoin="round" />
+                        <path d="M47 84.5 L49 90.5 M60 86.5 L60 92.5 M72 84.5 L70 90.5" stroke="#F8B229" strokeWidth="1.8" strokeLinecap="round" />
+                        <path d="M68 85 L77 83 L80 96 L71 98 Z" fill="#B91C1C" stroke="#7F1D1D" strokeWidth="1.5" strokeLinejoin="round" />
+                        <path d="M70 92 L79 90" stroke="#F8B229" strokeWidth="1.8" strokeLinecap="round" />
+                    </g>
                     <g className="b-face"><g className="b-look"><PetMoodLayer a={a} mood={m} bare={bare} /></g><PetAccessoryLayer a={a} level={level} dim={m === 'sulking'} /></g>
                 </svg>
             );
@@ -6554,6 +6560,23 @@
                 <>
                 <section ref={cardRef} className={'cmd-card flex flex-col p-5 text-left sm:p-7' + (shown ? ' has-photo photo-' + shown.tone : '')} aria-label="Ca học hôm nay" onPointerMove={moveSpot}
                     style={shown ? { backgroundImage: 'url("' + shown.src + '")', '--bg-dim': clockStyle.dim / 100 } : undefined}>
+                    <svg className="xmas-fairy-lights" viewBox="0 0 600 36" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+                        <path d="M0 4 Q75 24 150 6 Q225 24 300 6 Q375 24 450 6 Q525 24 600 4" fill="none" stroke="rgba(248,178,41,0.55)" strokeWidth="1.2" />
+                        <g className="xmas-bulb-a">
+                            <circle cx="45" cy="14" r="6" fill="rgba(248,178,41,0.22)" /><circle cx="45" cy="14" r="2.6" fill="#F8B229" />
+                            <circle cx="150" cy="8" r="6" fill="rgba(253,230,138,0.22)" /><circle cx="150" cy="8" r="2.5" fill="#FDE68A" />
+                            <circle cx="262" cy="15" r="6" fill="rgba(248,178,41,0.22)" /><circle cx="262" cy="15" r="2.6" fill="#F8B229" />
+                            <circle cx="375" cy="15" r="6" fill="rgba(253,230,138,0.22)" /><circle cx="375" cy="15" r="2.5" fill="#FDE68A" />
+                            <circle cx="488" cy="14" r="6" fill="rgba(248,178,41,0.22)" /><circle cx="488" cy="14" r="2.6" fill="#F8B229" />
+                        </g>
+                        <g className="xmas-bulb-b">
+                            <circle cx="98" cy="15" r="6" fill="rgba(253,230,138,0.22)" /><circle cx="98" cy="15" r="2.5" fill="#FDE68A" />
+                            <circle cx="206" cy="15" r="6" fill="rgba(248,178,41,0.22)" /><circle cx="206" cy="15" r="2.6" fill="#F8B229" />
+                            <circle cx="300" cy="8" r="6" fill="rgba(248,178,41,0.22)" /><circle cx="300" cy="8" r="2.6" fill="#F8B229" />
+                            <circle cx="432" cy="12" r="6" fill="rgba(248,178,41,0.22)" /><circle cx="432" cy="12" r="2.6" fill="#F8B229" />
+                            <circle cx="552" cy="13" r="6" fill="rgba(253,230,138,0.22)" /><circle cx="552" cy="13" r="2.5" fill="#FDE68A" />
+                        </g>
+                    </svg>
                     <ChronoDial />
                     <FlowLines />
                     {photo && <span className="cmd-photo-scrim" aria-hidden="true" />}
@@ -6733,7 +6756,7 @@
             const p2 = (slot && slot.phase2_externalTask) || {};
             const perm = window.Notification ? Notification.permission : 'denied';
             return (
-                <section className="card sched-card p-4 scroll-mt-24 sm:p-5" aria-label="Lịch tuần" ref={editRef}>
+                <section className="card sched-card xmas-snow-card p-4 scroll-mt-24 sm:p-5" aria-label="Lịch tuần" ref={editRef}>
                     <p className="text-xs font-semibold uppercase tracking-[0.14em] text-muted">Lịch học</p>
                     <div className="my-2 grid grid-cols-7 gap-1 text-center text-xs" aria-label="Ngày trong tuần">
                         {Plan.WEEK.map(k => (
@@ -6755,7 +6778,7 @@
                     </div>
                     {plan.slots.some(s => s.dienTam) && <p className="mt-3 text-sm text-warn text-flow">Một vài phần sách hôm nay đang là buổi ôn tạm. Sửa lịch ngày mai nếu khác.</p>}
                     <div className="mt-4 flex flex-wrap gap-2">
-                        {!setupDone && <button type="button" className="btn btn-primary btn-sm" onClick={onSetup}><Icon name="calendar" size={14} /> {account ? 'Đặt giờ 3 ca của bạn' : 'Đăng nhập để đặt giờ riêng'}</button>}
+                        {!setupDone && <button type="button" className="btn btn-primary btn-sm xmas-holly-btn" onClick={onSetup}><Icon name="calendar" size={14} /> {account ? 'Đặt giờ 3 ca của bạn' : 'Đăng nhập để đặt giờ riêng'}</button>}
                         <button type="button" onClick={() => setEditOpen(v => !v)} aria-expanded={editOpen} className="btn btn-secondary btn-sm"><Icon name="pen" size={14} /> Sửa lịch tuần</button>
                         {perm === 'default' && <button type="button" onClick={askNotify} className="btn btn-ghost btn-sm"><Icon name="bell" size={14} /> Bật nhắc khi đến giờ</button>}
                     </div>
@@ -10322,6 +10345,7 @@
                                 )}
                                 <button type="button" className="btn btn-ghost btn-icon hidden sm:inline-flex lg:hidden" onClick={() => setGuideOpen(true)} aria-label="Video hướng dẫn"><Icon name="play" size={16} /></button>
                                 {!obsidian && <button type="button" className="top-plan lg:hidden" onClick={() => setBilling('ai')} aria-label="Gói & Nhập mã" title="Gói & Nhập mã"><Icon name="gem" size={15} /> <span>Gói</span></button>}
+                                <span id="xmas-header-slot" className="xmas-header-slot" />
                                 <button type="button" className="btn btn-ghost btn-icon hidden sm:inline-flex" onClick={() => setMuted(!muted)} aria-pressed={!muted} aria-label={muted ? 'Bật âm thanh' : 'Tắt âm thanh'}><Icon name={muted ? 'mute' : 'volume'} /></button>
                                 <button type="button" className={'btn btn-sm ' + (googleAccount && googleAccount.email ? 'min-w-0 btn-secondary' : 'shrink-0 whitespace-nowrap btn-primary')} onClick={() => { setPendingGift(''); setGoogleReason('save'); setGoogleOpen(true); }}>
                                     <span className="block max-w-[150px] truncate sm:max-w-[200px]">{googleAccount && googleAccount.email ? googleAccount.email : 'Đăng nhập'}</span>
