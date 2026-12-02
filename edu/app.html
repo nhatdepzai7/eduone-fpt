@@ -7519,20 +7519,37 @@
 
         /* ---------- Kho của tôi (bảng) ---------- */
         const splitSentences = (text) => {
-            const clean = String(text || '').replace(/\s+/g, ' ').trim();
-            if (!clean) return [];
-            const parts = clean.split(/(?<=[.!?])\s+(?=[A-Z"“])/);
-            return (parts.length > 1 ? parts : [clean]).map(s => s.trim()).filter(s => s.length > 1).slice(0, 30);
+            const paras = String(text || '').split(/\r?\n+/).map(p => p.replace(/\s+/g, ' ').trim()).filter(Boolean);
+            if (!paras.length) return [];
+            const out = [];
+            paras.forEach(p => {
+                const parts = p.split(/(?<=[.!?]["”’')\]]?)\s+(?=[A-Z0-9"“‘'(\[])/);
+                (parts.length > 1 ? parts : [p]).forEach(s => {
+                    const t = s.trim();
+                    if (t.length > 1) out.push(t);
+                });
+            });
+            return out.slice(0, 40);
+        };
+        const singleSentence = (raw, word) => {
+            const parts = splitSentences(raw);
+            if (!parts.length) return '';
+            const low = String(word || '').toLowerCase().trim();
+            const picked = (low && parts.find(s => s.toLowerCase().indexOf(low) >= 0)) || parts[0];
+            return picked.length > 240 ? picked.slice(0, 237).replace(/\s+\S*$/, '') + '…' : picked;
         };
         const sentenceIndexOf = (sentences, word, hint) => {
-            const hinted = String(hint || '').toLowerCase();
+            const low = String(word || '').toLowerCase().trim();
+            if (low) {
+                const exact = sentences.findIndex(s => s.toLowerCase().indexOf(low) >= 0);
+                if (exact >= 0) return exact;
+            }
+            const hinted = String(hint || '').toLowerCase().trim();
             if (hinted) {
                 const hit = sentences.findIndex(s => s.toLowerCase().indexOf(hinted.slice(0, 48)) >= 0);
                 if (hit >= 0) return hit;
             }
-            const low = String(word || '').toLowerCase();
-            const i = sentences.findIndex(s => low && s.toLowerCase().indexOf(low) >= 0);
-            return i >= 0 ? i : 0;
+            return 0;
         };
         const markRanges = (sentence, words) => {
             const ranges = [];
@@ -7710,8 +7727,8 @@
                         ipa: w.ipa,
                         meaning: w.meaning,
                         tip: w.tip,
-                        sentence: w.sentence,
-                        sentenceIndex: w.sentenceIndex >= 0 && w.sentenceIndex < lines.length ? w.sentenceIndex : sentenceIndexOf(lines, w.word, w.sentence),
+                        sentence: singleSentence(w.sentence, w.word),
+                        sentenceIndex: sentenceIndexOf(lines, w.word, w.sentence),
                         checked: true
                     })));
                     setPreview(!!result.preview);
@@ -7731,7 +7748,7 @@
                 const low = surface.toLowerCase();
                 const hit = words.find(w => w.word.toLowerCase() === low);
                 if (hit) { toggleWord(hit.id); return; }
-                setWords(list => list.concat([{ id: 'm' + Date.now(), word: surface, wordType: '', ipa: '', meaning: '', tip: '', sentence: sentences[index] || '', sentenceIndex: index, checked: true }]));
+                setWords(list => list.concat([{ id: 'm' + Date.now(), word: surface, wordType: '', ipa: '', meaning: '', tip: '', sentence: singleSentence(sentences[index] || '', surface), sentenceIndex: index, checked: true }]));
             };
             const chosen = words.filter((w, i) => w.checked && !(preview && i >= 3));
             const allOn = words.length > 0 && words.every((w, i) => (preview && i >= 3) || w.checked);
@@ -7744,7 +7761,7 @@
                     wordType: w.wordType,
                     ipa: w.ipa,
                     answerOrMeaning: w.meaning,
-                    explanationOrExample: sentences[w.sentenceIndex] || w.sentence || '',
+                    explanationOrExample: singleSentence(w.sentence || sentences[w.sentenceIndex] || '', w.word),
                     exampleVi: w.tip,
                     keywords: w.tip ? [w.tip] : []
                 })));
