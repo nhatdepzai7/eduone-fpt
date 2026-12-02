@@ -105,8 +105,17 @@
             '  --xmas-gold: #D6B46A;',
             '  --xmas-ivory: #FFF7E8;',
             '  --xmas-ink: #172033;',
-            '  --primary: var(--xmas-burgundy);',
-            '  --primary-hover: var(--xmas-burgundy-hover);',
+            '  --christmas-accent: #A51D2D;',
+            '  --christmas-accent-hover: #801B2C;',
+            '  --christmas-decoration: #D6B46A;',
+            '  --vocab-word-color: #8F1828;',
+            '  --vocab-ipa-color: #475569;',
+            '  --vocab-phonetic-color: #64748B;',
+            '  --vocab-meaning-color: #172033;',
+            '  --vocab-index-color: #64748B;',
+            '  --surface-hover: #F1F6FC;',
+            '  --primary: var(--christmas-accent);',
+            '  --primary-hover: var(--christmas-accent-hover);',
             '  --primary-soft: #FDF2F4;',
             '  --bg: var(--xmas-frost);',
             '  --surface: var(--xmas-snow);',
@@ -119,13 +128,22 @@
             '  --bg: #0B111B;',
             '  --surface: #141D29;',
             '  --surface-2: #202B39;',
+            '  --surface-hover: #1C2735;',
             '  --border: #2B3645;',
             '  --ink: #F4F6FA;',
-            '  --ink-2: #B7C2D0;',
-            '  --muted: #8998AA;',
+            '  --ink-2: #CBD5E1;',
+            '  --muted: #94A3B8;',
+            '  --christmas-accent: #A52A3C;',
+            '  --christmas-accent-hover: #801B2C;',
+            '  --christmas-decoration: #E7C780;',
+            '  --vocab-word-color: #F2D99B;',
+            '  --vocab-ipa-color: #CBD5E1;',
+            '  --vocab-phonetic-color: #A8B5C7;',
+            '  --vocab-meaning-color: #E2E8F0;',
+            '  --vocab-index-color: #94A3B8;',
             '  --primary: #A52A3C;',
             '  --primary-hover: #801B2C;',
-            '  --primary-soft: rgba(165, 42, 60, .2);',
+            '  --primary-soft: rgba(165, 42, 60, .22);',
             '  --success: #34D399;',
             '  --success-soft: rgba(16, 185, 129, .14);',
             '  --warn: #FBBF24;',
@@ -142,7 +160,34 @@
             '  --xmas-ink: #F4F6FA;',
             '  color: #F4F6FA;',
             '}',
-            /* Obsidian Dark: đồng bộ toàn bộ thẻ, tiêu đề, badge, nút phụ, dropdown, sidebar — không còn thẻ trắng/chữ chìm */
+            /* Sổ từ — Tách riêng semantic tokens cho từ vựng, IPA, phiên âm Việt, nghĩa & trạng thái hover */
+            'html.fpass-xmas .cell-ta.text-primary,',
+            'html.fpass-xmas .lib-word { color: var(--vocab-word-color); }',
+            'html.fpass-xmas .word-ipa { color: var(--vocab-ipa-color); }',
+            'html.fpass-xmas .word-say .text-muted { color: var(--vocab-phonetic-color); }',
+            'html.fpass-xmas .app-root[data-tier="obsidian"] .cell-ta:not(.text-primary) { color: var(--vocab-meaning-color); }',
+            'html.fpass-xmas .app-root[data-tier="obsidian"] .cell-ta::placeholder { color: #64748B; }',
+            'html.fpass-xmas .app-root[data-tier="obsidian"] .cell-ta:focus { background: rgba(231, 199, 128, .1); box-shadow: inset 0 0 0 1.5px rgba(231, 199, 128, .65); }',
+            'html.fpass-xmas .app-root[data-tier="obsidian"] .word-say-btn { background: #1C2735; border-color: #334155; color: #CBD5E1; }',
+            'html.fpass-xmas .app-root[data-tier="obsidian"] .word-say-btn:hover { background: #243244; border-color: #E7C780; color: #F2D99B; }',
+            'html.fpass-xmas .app-root[data-tier="obsidian"] table tbody tr:not(.grp-tr):not(.row-sel):hover { background: var(--surface-hover); }',
+            'html.fpass-xmas .app-root[data-tier="obsidian"] table tbody td:first-child button:not([aria-pressed="true"]) { color: var(--vocab-index-color); }',
+            'html.fpass-xmas .app-root[data-tier="obsidian"] select.field { background: #101722; border-color: #334155; color: #F4F6FA; }',
+            'html.fpass-xmas .app-root[data-tier="obsidian"] select.field option { background: #101722; color: #F4F6FA; }',
+            'html.fpass-xmas .app-root[data-tier="obsidian"] .learn-badge.is-new { background: #1E293B; color: #CBD5E1; box-shadow: inset 0 0 0 1px #334155; }',
+            'html.fpass-xmas .app-root[data-tier="obsidian"] .learn-badge.is-mid { background: rgba(245, 158, 11, .16); color: #FCD34D; box-shadow: inset 0 0 0 1px rgba(251, 191, 36, .4); }',
+            'html.fpass-xmas .app-root[data-tier="obsidian"] .learn-badge.is-done { background: rgba(16, 185, 129, .16); color: #6EE7B7; box-shadow: inset 0 0 0 1px rgba(52, 211, 153, .38); }',
+            'html.fpass-xmas .app-root[data-tier="obsidian"] .grp-add,',
+            'html.fpass-xmas .app-root[data-tier="obsidian"] .sg-pos,',
+            'html.fpass-xmas .app-root[data-tier="obsidian"] .lib-menu svg,',
+            'html.fpass-xmas .app-root[data-tier="obsidian"] .ai-pin,',
+            'html.fpass-xmas .app-root[data-tier="obsidian"] .fund-cta.is-soft,',
+            'html.fpass-xmas .app-root[data-tier="obsidian"] .fund-cta.is-soft svg { color: #E7C780; }',
+            'html.fpass-xmas .app-root[data-tier="obsidian"] .ai-pin,',
+            'html.fpass-xmas .app-root[data-tier="obsidian"] .fund-cta.is-soft { background: rgba(231, 199, 128, .12); border-color: rgba(231, 199, 128, .35); }',
+            'html.fpass-xmas .app-root[data-tier="obsidian"] .lib-act:hover:not(:disabled) { background: #243244; color: #F2D99B; }',
+            'html.fpass-xmas .app-root[data-tier="obsidian"] .sg-item.is-hi { background: rgba(231, 199, 128, .12); }',
+            /* Obsidian Dark: đồng bộ toàn bộ thẻ, tiêu đề, badge, nút phụ, dropdown, flashcard, practice, billing, sidebar */
             'html.fpass-xmas .app-root[data-tier="obsidian"] h1 { color: #F4F6FA; }',
             'html.fpass-xmas .app-root[data-tier="obsidian"] h1 .text-primary { color: #E7C780; }',
             'html.fpass-xmas .app-root[data-tier="obsidian"] .card,',
@@ -152,6 +197,30 @@
             'html.fpass-xmas .app-root[data-tier="obsidian"] .btn-secondary:hover:not(:disabled) { background: #243244; border-color: rgba(231, 199, 128, .45); }',
             'html.fpass-xmas .app-root[data-tier="obsidian"] .btn-ghost { color: #B7C2D0; }',
             'html.fpass-xmas .app-root[data-tier="obsidian"] .btn-ghost:hover:not(:disabled) { background: rgba(255, 255, 255, .07); color: #F4F6FA; }',
+            'html.fpass-xmas .app-root[data-tier="obsidian"] .imp-btn,',
+            'html.fpass-xmas .app-root[data-tier="obsidian"] .qp-xls { background: #1C2735; border-color: #334155; color: #F4F6FA; }',
+            'html.fpass-xmas .app-root[data-tier="obsidian"] .imp-btn svg,',
+            'html.fpass-xmas .app-root[data-tier="obsidian"] .qp-xls svg { color: #E7C780; }',
+            'html.fpass-xmas .app-root[data-tier="obsidian"] .imp-btn:hover,',
+            'html.fpass-xmas .app-root[data-tier="obsidian"] .qp-xls:hover { background: #243244; border-color: #E7C780; color: #F2D99B; }',
+            'html.fpass-xmas .app-root[data-tier="obsidian"] .btn-ai { background: linear-gradient(135deg, rgba(124, 58, 237, .24) 0%, rgba(165, 42, 60, .24) 100%); border-color: rgba(231, 199, 128, .42); color: #F2D99B; }',
+            'html.fpass-xmas .app-root[data-tier="obsidian"] .btn-ai svg { color: #E7C780; }',
+            'html.fpass-xmas .app-root[data-tier="obsidian"] .flash-actions { background: rgba(20, 29, 41, .92); box-shadow: 0 10px 26px rgba(0, 0, 0, .48), 0 0 0 1px #2B3645; }',
+            'html.fpass-xmas .app-root[data-tier="obsidian"] .drill-stage { background: rgba(16, 23, 34, .62); box-shadow: inset 0 0 0 1px #2B3645; }',
+            'html.fpass-xmas .app-root[data-tier="obsidian"] .drill-head,',
+            'html.fpass-xmas .app-root[data-tier="obsidian"] .q-card { background: #141D29; color: #F4F6FA; box-shadow: 0 16px 32px -12px rgba(0, 0, 0, .55), 0 0 0 1px #2B3645; }',
+            'html.fpass-xmas .app-root[data-tier="obsidian"] .choice { background: #1C2735; color: #F4F6FA; border-color: #334155; border-bottom-color: #475569; }',
+            'html.fpass-xmas .app-root[data-tier="obsidian"] .choice:hover:not(:disabled) { background: #243244; border-color: #E7C780; border-bottom-color: #C49B4E; }',
+            'html.fpass-xmas .app-root[data-tier="obsidian"] .keycap { background: #101722; border-color: #334155; color: #CBD5E1; }',
+            'html.fpass-xmas .app-root[data-tier="obsidian"] .jack-tip { background: #1C2735; color: #F2D99B; }',
+            'html.fpass-xmas .app-root[data-tier="obsidian"] .jack-labels span.is-now { color: #F2D99B; }',
+            'html.fpass-xmas .app-root[data-tier="obsidian"] .bnav { background: rgba(11, 17, 27, .94); border-top-color: #2B3645; }',
+            'html.fpass-xmas .app-root[data-tier="obsidian"] .bnav button[aria-current="page"] { color: #E7C780; }',
+            'html.fpass-xmas .app-root[data-tier="obsidian"] .bnav button[aria-current="page"]::before { background: #E7C780; }',
+            'html.fpass-xmas .app-root[data-tier="obsidian"] .bill-tabs { background: #101722; }',
+            'html.fpass-xmas .app-root[data-tier="obsidian"] .bill-tab[aria-selected="true"] { background: #1C2735; color: #F2D99B; }',
+            'html.fpass-xmas .app-root[data-tier="obsidian"] .bill-plan:not(.is-dark):not(.is-on) { background: #141D29; border-color: #2B3645; color: #F4F6FA; }',
+            'html.fpass-xmas .app-root[data-tier="obsidian"] .pay-gate { background: #141D29; border-color: rgba(231, 199, 128, .45); color: #F4F6FA; }',
             'html.fpass-xmas .app-root[data-tier="obsidian"] .sched-card .src-opt { background: #1C2735; border-color: #2B3645; color: #B7C2D0; }',
             'html.fpass-xmas .app-root[data-tier="obsidian"] .sched-card .src-opt.is-on { background: #243244; color: #FFE4AA; box-shadow: inset 0 0 0 1px rgba(231, 199, 128, .55); }',
             'html.fpass-xmas .app-root[data-tier="obsidian"] .sched-card [aria-current="date"] { background: #A52A3C; color: #FFF9F0; }',
@@ -181,6 +250,8 @@
             '}',
             'html.fpass-xmas.xmas-no-bg #' + BG_ID + ' { display: none !important; }',
             'html.fpass-xmas body, html.fpass-xmas .app-root { position: relative; }',
+            /* Đảm bảo toàn bộ nội dung chính (Landing Page <main>/<footer> và /app <#root>) luôn nằm trên nền #fpass-xmas-bg (z-index: 0) */
+            'html.fpass-xmas body > main, html.fpass-xmas body > footer, html.fpass-xmas body > #root { position: relative; z-index: 1; }',
             'html.fpass-xmas .app-root:not([data-tier="obsidian"]) { background: transparent !important; }',
             '.xmas-sil-left, .xmas-sil-right {',
             '  position: absolute; bottom: -6px; width: min(320px, 38vw); height: auto;',
@@ -488,7 +559,7 @@
                ========================================================================= */
             '#' + SNOW_ID + ' {',
             '  position: fixed; inset: 0; width: 100%; height: 100%;',
-            '  pointer-events: none !important; z-index: 60;',
+            '  pointer-events: none !important; z-index: 45;',
             '}',
             'body:has(.eos-shell) #' + SNOW_ID + ', body:has(.eos-shell) #' + PLAYER_ID + ', body:has(.eos-shell) #' + GARLAND_ID + ' { display: none !important; }',
             'html.fpass-xmas.xmas-focus #' + SNOW_ID + ' { opacity: .2; }',
@@ -901,6 +972,8 @@
         var alive = true;
         var last = performance.now();
         var resyncAt = last + 1200;
+        var quietStudy = false;
+        var quietCheckAt = 0;
 
         function tick(now) {
             if (!alive || document.hidden) { rafId = 0; return; }
@@ -908,6 +981,11 @@
             last = now;
             var t = now / 1000;
             var focus = state.user && state.user.focusMode;
+
+            if (now > quietCheckAt) {
+                quietCheckAt = now + 450;
+                quietStudy = !!document.querySelector('[role="dialog"][aria-modal="true"], .drill-stage, .scene');
+            }
 
             if (accumOn && now > resyncAt) {
                 resyncAt = now + 2200;
@@ -924,7 +1002,7 @@
             /* 2. Update & render falling flakes (Interactive middle layer collides & accumulates) */
             for (var i = 0; i < flakes.length; i++) {
                 var f = flakes[i];
-                if (focus && f.d === 2) continue;
+                if ((focus || quietStudy) && f.d === 2) continue;
                 var prevY = f.y;
                 f.y += f.vy * dt;
                 f.x += (f.vx + Math.sin(t * f.swayFreq + f.phase) * f.swayAmp) * dt;
