@@ -110,6 +110,11 @@ function webRequest(value) {
 async function send(res, response) {
     res.status(response.status);
     response.headers.forEach((value, name) => res.setHeader(name, value));
+    const ct = String(response.headers.get('content-type') || '').toLowerCase();
+    if (ct.startsWith('audio/') || ct.startsWith('application/octet-stream')) {
+        res.send(Buffer.from(await response.arrayBuffer()));
+        return;
+    }
     res.send(await response.text());
 }
 

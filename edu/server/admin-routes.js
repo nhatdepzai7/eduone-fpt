@@ -3,7 +3,7 @@ import { clearCookie, loginAdmin, logoutAdmin, requireAdmin, sessionCookie, sess
 import { OFFICIAL_BODY, addQuestions, deleteOfficial, deleteQuestion, listOfficialForAdmin, listPending, publishPending, rejectPending, saveOfficial, saveQuestion, takePending } from './exams-store.js';
 import { clientIp, fail, json, mount, sameOrigin } from './http.js';
 import { adjustAiGrant, adjustQuota, listQuotas, listTransactions } from './ledger.js';
-import { readGuide, saveGuide } from './site.js';
+import { commitChristmasAudio, deleteChristmasAudio, readChristmas, readGuide, saveChristmasToggle, saveGuide, uploadChristmasChunk } from './site.js';
 import { recordVisit, visitHistory } from './visits.js';
 
 export async function handleLogin(req, env) {
@@ -176,6 +176,24 @@ export async function handleGuide(req, env) {
         return json(200, { guide: await saveGuide(env, body || {}) });
     } catch (e) {
         return fail(e, 'admin-guide');
+    }
+}
+
+export async function handleChristmas(req, env) {
+    try {
+        const denied = await gate(req, env);
+        if (denied) return denied;
+        if (req.method === 'GET') return json(200, { christmas: await readChristmas(env) });
+        if (req.method !== 'POST') return json(405, { error: 'Chỉ nhận GET hoặc POST.' });
+        const body = await req.json(900000);
+        const op = body && body.op;
+        if (op === 'toggle') return json(200, { christmas: await saveChristmasToggle(env, !!body.enabled) });
+        if (op === 'upload-chunk') return json(200, await uploadChristmasChunk(env, body));
+        if (op === 'upload-commit') return json(200, { christmas: await commitChristmasAudio(env, body) });
+        if (op === 'delete-music') return json(200, { christmas: await deleteChristmasAudio(env) });
+        return json(400, { error: 'Thiếu thao tác.' });
+    } catch (e) {
+        return fail(e, 'admin-christmas');
     }
 }
 
