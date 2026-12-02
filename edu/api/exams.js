@@ -21,6 +21,7 @@ async function handle(req, env) {
                     enabled: cfg.enabled,
                     musicUrl: cfg.musicUrl,
                     musicName: cfg.musicName,
+                    musicVolume: cfg.musicVolume,
                     updated: cfg.updated
                 }
             }, { 'Cache-Control': 'public, max-age=30' });

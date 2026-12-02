@@ -11,18 +11,19 @@
     var SNOW_ID = 'fpass-xmas-snow';
     var PLAYER_ID = 'fpass-xmas-player';
 
-    function readPref() {
+    function readPref(defaultVol) {
+        var fallback = typeof defaultVol === 'number' && isFinite(defaultVol) ? Math.max(0, Math.min(1, defaultVol)) : 0.35;
         try {
             var raw = localStorage.getItem(STORAGE_KEY);
-            if (!raw) return { wantPlay: true, volume: 0.35, muted: false };
+            if (!raw) return { wantPlay: true, volume: fallback, muted: false };
             var d = JSON.parse(raw);
             return {
                 wantPlay: d.wantPlay !== false,
-                volume: typeof d.volume === 'number' && isFinite(d.volume) ? Math.max(0, Math.min(1, d.volume)) : 0.35,
+                volume: typeof d.volume === 'number' && isFinite(d.volume) ? Math.max(0, Math.min(1, d.volume)) : fallback,
                 muted: d.muted === true
             };
         } catch (e) {
-            return { wantPlay: true, volume: 0.35, muted: false };
+            return { wantPlay: true, volume: fallback, muted: false };
         }
     }
 
@@ -285,10 +286,10 @@
         return String(name || 'Nhạc Noel').replace(/\.(mp3|wav|ogg)$/i, '').trim() || 'Nhạc Noel';
     }
 
-    function mountPlayer(musicUrl, musicName) {
+    function mountPlayer(musicUrl, musicName, defaultVol) {
         if (!musicUrl || document.getElementById(PLAYER_ID)) return;
 
-        var pref = readPref();
+        var pref = readPref(defaultVol);
         var audio = document.createElement('audio');
         audio.src = musicUrl;
         audio.loop = true;
@@ -452,7 +453,7 @@
         var boot = function () {
             watchLogos();
             startSnow();
-            if (cfg.musicUrl) mountPlayer(cfg.musicUrl, cfg.musicName);
+            if (cfg.musicUrl) mountPlayer(cfg.musicUrl, cfg.musicName, cfg.musicVolume);
         };
         if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot, { once: true });
         else boot();

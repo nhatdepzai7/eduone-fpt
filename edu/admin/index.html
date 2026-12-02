@@ -986,18 +986,28 @@
 
         const ChristmasTab = ({ token, onAuth }) => {
             const [cfg, setCfg] = useState(null);
+            const [vol, setVol] = useState(35);
             const [busy, setBusy] = useState(false);
             const [progress, setProgress] = useState(0);
             const [error, setError] = useState('');
             const [info, setInfo] = useState('');
             const [drag, setDrag] = useState(false);
             const fileRef = React.useRef(null);
+            const audioRef = React.useRef(null);
 
             useEffect(() => {
                 api(token, '/api/desk?action=christmas')
-                    .then((data) => setCfg(data.christmas || { enabled: false, musicUrl: '', musicName: '', musicSize: 0 }))
+                    .then((data) => {
+                        const c = data.christmas || { enabled: false, musicUrl: '', musicName: '', musicSize: 0, musicVolume: 0.35 };
+                        setCfg(c);
+                        setVol(Math.round((typeof c.musicVolume === 'number' ? c.musicVolume : 0.35) * 100));
+                    })
                     .catch((e) => { if (e.auth) onAuth(); else setError(e.message); });
             }, []);
+
+            useEffect(() => {
+                if (audioRef.current) audioRef.current.volume = Math.max(0, Math.min(1, vol / 100));
+            }, [vol, cfg && cfg.musicUrl]);
 
             const toggle = async () => {
                 if (!cfg || busy) return;
@@ -1009,6 +1019,21 @@
                     setInfo(next
                         ? 'Đã BẬT Giao diện Giáng Sinh cho toàn bộ website (trang chủ & /app). Thay đổi có hiệu lực sau tối đa 30 giây.'
                         : 'Đã TẮT Giao diện Giáng Sinh. Website trở về giao diện mặc định.');
+                } catch (err) {
+                    if (err.auth) onAuth(); else setError(err.message);
+                } finally {
+                    setBusy(false);
+                }
+            };
+
+            const saveVolume = async () => {
+                if (!cfg || busy) return;
+                setBusy(true); setError(''); setInfo('');
+                try {
+                    const data = await api(token, '/api/desk?action=christmas', { op: 'volume', volume: vol / 100 });
+                    setCfg(data.christmas);
+                    setVol(Math.round((data.christmas.musicVolume != null ? data.christmas.musicVolume : vol / 100) * 100));
+                    setInfo('Đã lưu âm lượng mặc định ' + vol + '% cho người dùng.');
                 } catch (err) {
                     if (err.auth) onAuth(); else setError(err.message);
                 } finally {
@@ -1084,6 +1109,7 @@
             };
 
             if (!cfg) return <p className="text-slate-600">{error || 'Đang tải…'}</p>;
+            const savedVol = Math.round((typeof cfg.musicVolume === 'number' ? cfg.musicVolume : 0.35) * 100);
             return (
                 <div className="space-y-4">
                     <section className="bg-white rounded-2xl border border-slate-200 p-5">
@@ -1137,7 +1163,20 @@
                                         </button>
                                     </div>
                                 </div>
-                                <audio key={cfg.musicUrl} controls preload="metadata" src={cfg.musicUrl} className="w-full h-10" />
+                                <audio ref={audioRef} key={cfg.musicUrl} controls preload="metadata" src={cfg.musicUrl}
+                                    onLoadedMetadata={(e) => { e.currentTarget.volume = Math.max(0, Math.min(1, vol / 100)); }}
+                                    className="w-full h-10" />
+                                <div className="flex flex-wrap items-center gap-3 pt-1 border-t border-emerald-200/70">
+                                    <label htmlFor="xmas-vol" className="text-sm font-semibold text-slate-800 shrink-0">Âm lượng mặc định:</label>
+                                    <input id="xmas-vol" type="range" min="0" max="100" step="1" value={vol}
+                                        onChange={(e) => setVol(Number(e.target.value))}
+                                        className="flex-1 min-w-[140px] accent-rose-700 cursor-pointer" />
+                                    <span className="tnum text-sm font-bold text-slate-900 w-11 text-right">{vol}%</span>
+                                    <button type="button" disabled={busy || vol === savedVol} onClick={saveVolume}
+                                        className="min-h-[38px] px-3.5 rounded-xl bg-indigo-700 text-white font-semibold text-sm hover:bg-indigo-800 disabled:opacity-50">
+                                        {vol === savedVol ? 'Đã lưu' : 'Lưu âm lượng'}
+                                    </button>
+                                </div>
                             </div>
                         ) : (
                             <div

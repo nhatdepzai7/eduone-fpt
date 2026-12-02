@@ -93,6 +93,12 @@ function base64ToBytes(b64) {
     return out;
 }
 
+function cleanVolume(value) {
+    const n = Number(value);
+    if (!Number.isFinite(n)) return 0.35;
+    return Math.round(Math.max(0, Math.min(1, n)) * 100) / 100;
+}
+
 function defaultChristmas() {
     return {
         enabled: false,
@@ -101,6 +107,7 @@ function defaultChristmas() {
         musicType: '',
         musicSize: 0,
         musicChunks: 0,
+        musicVolume: 0.35,
         updated: 0
     };
 }
@@ -117,6 +124,7 @@ export async function readChristmas(env) {
             musicType: clip(d.musicType, 40),
             musicSize: Math.max(0, Math.floor(Number(d.musicSize) || 0)),
             musicChunks: Math.max(0, Math.min(XMAS_MAX_CHUNKS, Math.floor(Number(d.musicChunks) || 0))),
+            musicVolume: cleanVolume(d.musicVolume),
             updated: Math.max(0, Math.floor(Number(d.updated) || 0))
         };
     } catch (e) {
@@ -128,6 +136,16 @@ export async function saveChristmasToggle(env, enabled) {
     const prev = await readChristmas(env);
     const next = Object.assign({}, prev, {
         enabled: !!enabled,
+        updated: Date.now()
+    });
+    await redisCommand(env, ['SET', XMAS_KEY, JSON.stringify(next)]);
+    return next;
+}
+
+export async function saveChristmasVolume(env, volume) {
+    const prev = await readChristmas(env);
+    const next = Object.assign({}, prev, {
+        musicVolume: cleanVolume(volume),
         updated: Date.now()
     });
     await redisCommand(env, ['SET', XMAS_KEY, JSON.stringify(next)]);
