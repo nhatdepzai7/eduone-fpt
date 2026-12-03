@@ -7966,7 +7966,10 @@
                                                     <div className="space-y-2 py-1" aria-hidden="true"><div className="h-3 w-24 rounded bg-slate-200" /><div className="h-3 w-40 rounded bg-slate-100" /></div>
                                                 ) : (
                                                     <>
-                                                        <p className="pr-5 font-semibold">{w.word} {w.wordType && <span className="text-xs font-medium text-slate-400">{w.wordType}</span>}</p>
+                                                        <div className="flex items-start gap-2 pr-5">
+                                                            <button type="button" className="word-say-btn mt-0.5 shrink-0" onClick={(e) => { e.stopPropagation(); speak(w.word, 0.7); }} aria-label={'Nghe ' + w.word} title="Nghe phát âm"><Icon name="volume" size={13} /></button>
+                                                            <p className="min-w-0 font-semibold leading-snug">{w.word} {w.wordType && <span className="text-xs font-medium text-slate-400">{w.wordType}</span>}</p>
+                                                        </div>
                                                         {(w.ipa || reading) && <p className="mt-1 text-xs text-ink2">{w.ipa}{reading ? ' · ' + reading : ''}</p>}
                                                         {w.meaning && <p className="mt-1 text-sm">{w.meaning}</p>}
                                                         {w.tip && <p className="mt-1 text-xs text-slate-400">{w.tip}</p>}
