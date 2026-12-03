@@ -1018,6 +1018,7 @@
                     musicEnabled: next.musicEnabled !== false,
                     autoplayEnabled: next.autoplayEnabled !== false,
                     loopEnabled: next.loopEnabled !== false,
+                    musicName: next.musicName || '',
                     startAt: next.startAt || '',
                     endAt: next.endAt || ''
                 });
@@ -1318,6 +1319,15 @@
                                 <audio ref={audioRef} key={cfg.musicUrl} controls loop={!!(draft && draft.loopEnabled)} preload="metadata" src={cfg.musicUrl}
                                     onLoadedMetadata={(e) => { e.currentTarget.volume = Math.max(0, Math.min(1, vol / 100)); }}
                                     className="w-full h-10" />
+                                {draft && (
+                                    <div className="flex flex-wrap items-center gap-3 pt-1 border-t border-emerald-200/70">
+                                        <label htmlFor="xmas-music-name" className="text-sm font-semibold text-slate-800 shrink-0">Tên nhạc hiển thị:</label>
+                                        <input id="xmas-music-name" type="text" maxLength={120} value={draft.musicName || ''}
+                                            onChange={(e) => setDraft((d) => Object.assign({}, d, { musicName: e.target.value }))}
+                                            placeholder="Ví dụ: Last Christmas (Piano)"
+                                            className="flex-1 min-w-[200px] min-h-[38px] rounded-xl border border-slate-300 bg-white px-3 text-sm text-slate-900 focus:border-[#A51D2D] focus:outline-none" />
+                                    </div>
+                                )}
                                 <div className="flex flex-wrap items-center gap-3 pt-1 border-t border-emerald-200/70">
                                     <label htmlFor="xmas-vol" className="text-sm font-semibold text-slate-800 shrink-0">Âm lượng mặc định:</label>
                                     <input id="xmas-vol" type="range" min="0" max="100" step="1" value={vol}

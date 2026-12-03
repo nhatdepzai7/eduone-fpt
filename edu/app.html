@@ -7602,7 +7602,7 @@
                 if (b.kind === 'mark') {
                     return <span key={b.key} role="button" tabIndex={0} className={'cursor-pointer rounded px-0.5 transition-colors ' + (b.karaoke ? 'bg-amber-200/90 text-slate-900 font-medium' : 'bg-indigo-50 text-[#4338CA] border-b-2 border-[#4338CA]')} onClick={(e) => { e.stopPropagation(); onMark(b.id); }} onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); onMark(b.id); } }}>{b.text}</span>;
                 }
-                return <span key={b.key} className={b.karaoke ? 'bg-amber-200/90 text-slate-900 font-medium rounded px-0.5 transition-colors' : ''} onClick={(e) => { e.stopPropagation(); onAdd(b.text); }}>{b.text}</span>;
+                return <span key={b.key} className={'cursor-pointer rounded px-0.5 hover:underline decoration-dotted ' + (b.karaoke ? 'bg-amber-200/90 text-slate-900 font-medium transition-colors' : '')} onClick={(e) => { e.stopPropagation(); onAdd(b.text); }}>{b.text}</span>;
             });
         };
 
@@ -7622,6 +7622,9 @@
             const [charIndex, setCharIndex] = useState(-1);
             const [offer, setOffer] = useState(null);
             const [syncing, setSyncing] = useState(false);
+            const [looked, setLooked] = useState(null);
+            const lookupSeq = useRef(0);
+            useEffect(() => { if (E.Dict && !E.Dict.ready()) E.Dict.load(); }, []);
             const tokenRef = useRef(0);
             const playRef = useRef(() => {});
             const indexRef = useRef(0);
@@ -7743,13 +7746,83 @@
                     setBusy(false);
                 }
             };
+            const lookupSmart = async (surface) => {
+                const raw = String(surface || '').trim().toLowerCase().replace(/^'+|'+$/g, '');
+                if (!raw || !E.Dict) return null;
+                if (!E.Dict.ready()) await E.Dict.load();
+                const stems = [raw];
+                if (raw.endsWith('ies') && raw.length > 4) stems.push(raw.slice(0, -3) + 'y');
+                if (raw.endsWith('es') && raw.length > 3) stems.push(raw.slice(0, -2));
+                if (raw.endsWith('s') && raw.length > 3) stems.push(raw.slice(0, -1));
+                if (raw.endsWith('ied') && raw.length > 4) stems.push(raw.slice(0, -3) + 'y');
+                if (raw.endsWith('ed') && raw.length > 4) { stems.push(raw.slice(0, -2), raw.slice(0, -1)); }
+                if (raw.endsWith('ing') && raw.length > 5) { stems.push(raw.slice(0, -3), raw.slice(0, -3) + 'e'); }
+                for (let i = 0; i < stems.length; i += 1) {
+                    const hit = E.Dict.exact(stems[i]);
+                    if (hit && hit.vi) return hit;
+                }
+                const remote = await E.Dict.lookup(raw);
+                if (remote && remote.vi) return remote;
+                if (stems.length > 1) {
+                    const remoteStem = await E.Dict.lookup(stems[1]);
+                    if (remoteStem && remoteStem.vi) return remoteStem;
+                }
+                return null;
+            };
             const toggleWord = (id) => setWords(list => list.map(w => (w.id === id ? Object.assign({}, w, { checked: !w.checked }) : w)));
-            const addPlain = (surface) => {
-                if (preview) return;
-                const low = surface.toLowerCase();
+            const onMarkWord = (id) => {
+                const hit = words.find(w => w.id === id);
+                if (hit) {
+                    setLooked({ id: hit.id, word: hit.word, wordType: hit.wordType, ipa: hit.ipa, meaning: hit.meaning, tip: hit.tip, loading: !hit.meaning });
+                    if (!hit.meaning) {
+                        const seq = ++lookupSeq.current;
+                        lookupSmart(hit.word).then((e) => {
+                            if (e) {
+                                setWords(list => list.map(w => (w.id === hit.id ? Object.assign({}, w, { wordType: w.wordType || e.t || '', ipa: w.ipa || e.ipa || '', meaning: w.meaning || e.vi || '' }) : w)));
+                                if (seq === lookupSeq.current) setLooked({ id: hit.id, word: hit.word, wordType: hit.wordType || e.t || '', ipa: hit.ipa || e.ipa || '', meaning: e.vi || '', tip: hit.tip, loading: false });
+                            } else if (seq === lookupSeq.current) {
+                                setLooked(cur => (cur && cur.id === hit.id ? Object.assign({}, cur, { loading: false }) : cur));
+                            }
+                        });
+                    }
+                }
+                toggleWord(id);
+            };
+            const addPlain = (surface, sentIdx) => {
+                const clean = String(surface || '').trim();
+                if (!clean) return;
+                const low = clean.toLowerCase();
                 const hit = words.find(w => w.word.toLowerCase() === low);
-                if (hit) { toggleWord(hit.id); return; }
-                setWords(list => list.concat([{ id: 'm' + Date.now(), word: surface, wordType: '', ipa: '', meaning: '', tip: '', sentence: singleSentence(sentences[index] || '', surface), sentenceIndex: index, checked: true }]));
+                if (hit) { onMarkWord(hit.id); return; }
+                const sIdx = typeof sentIdx === 'number' ? sentIdx : index;
+                const localHit = E.Dict && E.Dict.ready() ? E.Dict.exact(low) : null;
+                const newId = 'm' + Date.now() + Math.floor(Math.random() * 100);
+                const initWord = {
+                    id: newId,
+                    word: clean,
+                    wordType: (localHit && localHit.t) || '',
+                    ipa: (localHit && localHit.ipa) || '',
+                    meaning: (localHit && localHit.vi) || '',
+                    tip: '',
+                    sentence: singleSentence(sentences[sIdx] || sentences[index] || '', clean),
+                    sentenceIndex: sIdx,
+                    checked: true
+                };
+                if (!preview) setWords(list => list.concat([initWord]));
+                setLooked({ id: newId, word: clean, wordType: initWord.wordType, ipa: initWord.ipa, meaning: initWord.meaning, tip: '', loading: !initWord.meaning });
+                if (!initWord.meaning) {
+                    const seq = ++lookupSeq.current;
+                    lookupSmart(clean).then((e) => {
+                        if (e) {
+                            if (!preview) {
+                                setWords(list => list.map(w => (w.id === newId ? Object.assign({}, w, { wordType: e.t || w.wordType, ipa: e.ipa || w.ipa, meaning: e.vi || w.meaning }) : w)));
+                            }
+                            if (seq === lookupSeq.current) setLooked({ id: newId, word: clean, wordType: e.t || '', ipa: e.ipa || '', meaning: e.vi || '', tip: '', loading: false });
+                        } else if (seq === lookupSeq.current) {
+                            setLooked(cur => (cur && cur.id === newId ? Object.assign({}, cur, { loading: false }) : cur));
+                        }
+                    });
+                }
             };
             const chosen = words.filter((w, i) => w.checked && !(preview && i >= 3));
             const allOn = words.length > 0 && words.every((w, i) => (preview && i >= 3) || w.checked);
@@ -7852,10 +7925,27 @@
                                     </div>
                                     <button type="button" aria-pressed={shadow} className={'inline-flex items-center gap-2 rounded-xl border px-3 min-h-[36px] text-sm font-medium ' + (shadow ? 'border-[#4338CA]/30 bg-[#4338CA]/10 text-[#4338CA]' : 'border-line text-ink2')} onClick={() => setShadow(v => !v)}><Icon name="mic" size={14} /> Tự dừng mỗi câu</button>
                                 </div>
+                                {looked && (
+                                    <div className="flex items-start gap-2.5 rounded-xl border border-line bg-surface2 px-3 py-2.5 text-sm">
+                                        <button type="button" className="word-say-btn mt-0.5" onClick={() => speak(looked.word, 0.7)} aria-label={'Nghe ' + looked.word} title="Nghe phát âm"><Icon name="volume" size={13} /></button>
+                                        <div className="min-w-0 flex-1">
+                                            <p className="flex flex-wrap items-baseline gap-1.5">
+                                                <b className="font-bold text-primary">{looked.word}</b>
+                                                {looked.wordType && <span className="text-xs text-muted">({looked.wordType})</span>}
+                                                {looked.ipa && <span className="text-xs text-ink2">{looked.ipa}</span>}
+                                                {Sch.readingOf({ ipa: looked.ipa }) && <span className="text-xs text-muted">· {Sch.readingOf({ ipa: looked.ipa })}</span>}
+                                            </p>
+                                            <p className="mt-0.5 text-sm text-ink">
+                                                {looked.loading ? <span className="text-xs text-muted">Đang tra nghĩa…</span> : (looked.meaning || <span className="text-xs text-muted">Chưa có trong từ điển nhanh — lưu vào Sổ từ rồi bấm AI để điền</span>)}
+                                            </p>
+                                        </div>
+                                        <button type="button" className="btn btn-ghost btn-sm btn-icon !w-7 !h-7 shrink-0" onClick={() => setLooked(null)} aria-label="Đóng tra nhanh"><Icon name="x" size={14} /></button>
+                                    </div>
+                                )}
                                 <div className="max-h-[48vh] space-y-1 overflow-y-auto text-[15px] leading-7 text-ink">
                                     {sentences.map((line, i) => (
                                         <p key={i} className={'cursor-pointer rounded px-1 ' + (i === index ? 'bg-slate-100/80' : '')} onClick={() => playAt(i)}>
-                                            {renderSentence(line, i === index, i === index ? charIndex : -1, preview ? words.slice(0, 3) : words, toggleWord, addPlain)}
+                                            {renderSentence(line, i === index, i === index ? charIndex : -1, preview ? words.slice(0, 3) : words, onMarkWord, (surface) => addPlain(surface, i))}
                                         </p>
                                     ))}
                                 </div>

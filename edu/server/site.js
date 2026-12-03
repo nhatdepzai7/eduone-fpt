@@ -225,6 +225,7 @@ export async function saveChristmasSettings(env, input) {
         musicEnabled: d.musicEnabled != null ? !!d.musicEnabled : prev.musicEnabled,
         autoplayEnabled: d.autoplayEnabled != null ? !!d.autoplayEnabled : prev.autoplayEnabled,
         loopEnabled: d.loopEnabled != null ? !!d.loopEnabled : prev.loopEnabled,
+        musicName: d.musicName !== undefined ? (clip(d.musicName, 120) || prev.musicName) : prev.musicName,
         musicVolume: d.musicVolume != null ? cleanVolume(d.musicVolume) : prev.musicVolume,
         updated: Date.now()
     });
