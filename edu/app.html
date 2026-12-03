@@ -348,16 +348,17 @@
         .qp-overlay small { font-size: 12px; color: #6366F1; }
         @media (max-width: 767px) { .qp-head h3 { font-size: 15px; } .qp-xls { padding: 0 9px; } }
         @media (max-width: 359px) { .qp-xls span { display: none; } }
-        .import-bar { display: flex; align-items: center; gap: 8px; margin-bottom: 12px; }
+        .import-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 12px; }
         .imp-btn { display: inline-flex; align-items: center; justify-content: center; gap: 7px; height: 38px; padding: 0 14px; border-radius: 10px; border: 1px solid #CBD5E1; background: #fff; color: #1E293B; font-size: 13.5px; font-weight: 600; white-space: nowrap; box-shadow: 0 1px 2px rgba(0, 0, 0, .04); transition: border-color .15s ease, color .15s ease, background .15s ease; }
         .imp-btn svg { color: #4F46E5; flex-shrink: 0; }
-        .imp-btn:hover { border-color: #4F46E5; color: #4F46E5; background: #F5F3FF; }
+        .imp-btn:hover:not(:disabled) { border-color: #4F46E5; color: #4F46E5; background: #F5F3FF; }
+        .imp-btn:disabled { opacity: .45; cursor: not-allowed; }
         .imp-btn.is-ai svg { color: #7C3AED; }
         .imp-sample { margin-left: auto; font-size: 12.5px; color: var(--muted); text-decoration: underline; text-underline-offset: 3px; white-space: nowrap; }
         .imp-sample:hover { color: #4F46E5; }
         @media (max-width: 767px) {
-            .import-bar { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
-            .imp-btn { min-width: 0; height: 40px; padding: 0 6px; gap: 5px; font-size: 13px; }
+            .import-bar { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+            .imp-btn { min-width: 0; height: 40px; padding: 0 8px; gap: 5px; font-size: 13px; }
             .imp-sample { display: none; }
         }
         .batch-group { display: inline-flex; align-items: center; gap: 6px; min-width: 0; max-width: 100%; flex: 0 1 auto; padding: 2px 8px; border-radius: 8px; color: var(--muted); cursor: text; }
@@ -8196,9 +8197,13 @@
             const exportExcel = () => {
                 if (!items.length || !window.XLSX) return;
                 const clean = Sec.stripSecrets(items);
-                const data = [Sch.EXCEL_HEADERS].concat(clean.map(Sch.toExcelRow));
+                const hasMcq = clean.some(t => t.type === 'mcq' || (t.options && t.options.some(Boolean)));
+                const dropCols = hasMcq ? null : new Set([7, 8, 9, 10]);
+                const pick = (row) => (dropCols ? row.filter((_, idx) => !dropCols.has(idx)) : row);
+                const cols = [6, 10, 22, 7, 50, 9, 16, 28, 28, 28, 28, 30, 50, 40, 30, 16, 7, 7, 8];
+                const data = [pick(Sch.EXCEL_HEADERS)].concat(clean.map((t, i) => pick(Sch.toExcelRow(t, i))));
                 const ws = XLSX.utils.aoa_to_sheet(data);
-                ws['!cols'] = [6, 10, 22, 7, 50, 9, 16, 28, 28, 28, 28, 30, 50, 40, 30, 16, 7, 7, 8].map(w => ({ wch: w }));
+                ws['!cols'] = pick(cols).map(w => ({ wch: w }));
                 const wb = XLSX.utils.book_new();
                 XLSX.utils.book_append_sheet(wb, ws, 'Kho học');
                 XLSX.writeFile(wb, 'kho-hoc-' + todayIso() + '.xlsx');
@@ -8298,6 +8303,9 @@
                         </button>
                         <button type="button" className="imp-btn" onClick={() => fileRef.current && fileRef.current.click()} title=".xlsx, .xls hoặc .csv, tên file thành tên nhóm">
                             <Icon name="upload" size={16} /><span>Nhập Excel</span>
+                        </button>
+                        <button type="button" className="imp-btn" disabled={!items.length} onClick={exportExcel} title="Tải toàn bộ kho từ về file Excel">
+                            <Icon name="download" size={16} /><span>Xuất Excel</span>
                         </button>
                         <button type="button" className="imp-sample" onClick={downloadSample} title="Tải file .xlsx mẫu 3 cột: Từ, Nghĩa, Ví dụ">File Excel mẫu</button>
                     </div>
