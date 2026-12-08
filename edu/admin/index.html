@@ -36,6 +36,7 @@
             ['other', 'Khác']
         ];
 
+        const SHOW_REVENUE = false;
         const vnd = (n) => new Intl.NumberFormat('vi-VN').format(n || 0) + 'đ';
         const when = (t) => t ? new Date(t).toLocaleString('vi-VN', { timeZone: 'Asia/Ho_Chi_Minh', hour12: false }) : '—';
 
@@ -97,7 +98,7 @@
                     <form onSubmit={submit} className="w-full max-w-sm bg-white rounded-2xl border border-slate-200 p-6 shadow-sm">
                         <p className="text-sm font-semibold text-indigo-700">FPass</p>
                         <h1 className="text-2xl font-bold mt-1">Quản trị</h1>
-                        <p className="text-sm text-slate-600 mt-2">Nhập mật khẩu quản trị để xem mã quỹ, doanh thu, lượt truy cập, phản hồi và kho đề.</p>
+                        <p className="text-sm text-slate-600 mt-2">Nhập mật khẩu quản trị để xem mã quỹ{SHOW_REVENUE ? ', doanh thu' : ''}, lượt truy cập, phản hồi và kho đề.</p>
                         <label className="block mt-5 text-sm font-medium">Mật khẩu
                             <input type="password" value={password} onChange={(e) => setPassword(e.target.value)} autoComplete="current-password" className="field mt-1" autoFocus />
                         </label>
@@ -135,10 +136,10 @@
             const txs = data && data.transactions || [];
             return (
                 <div className="space-y-4">
-                    <div className="grid sm:grid-cols-3 gap-3">
-                        <div className="bg-white rounded-2xl border border-slate-200 p-4"><p className="text-sm text-slate-500">Tổng doanh thu</p><p className="text-2xl font-bold tnum mt-1">{vnd(data ? data.revenue : 0)}</p></div>
+                    <div className={SHOW_REVENUE ? 'grid sm:grid-cols-3 gap-3' : 'grid sm:grid-cols-1 gap-3'}>
+                        {SHOW_REVENUE && <div className="bg-white rounded-2xl border border-slate-200 p-4"><p className="text-sm text-slate-500">Tổng doanh thu</p><p className="text-2xl font-bold tnum mt-1">{vnd(data ? data.revenue : 0)}</p></div>}
                         <div className="bg-white rounded-2xl border border-slate-200 p-4"><p className="text-sm text-slate-500">Mã quỹ đã có</p><p className="text-2xl font-bold tnum mt-1">{data ? data.count : 0}</p></div>
-                        <div className="bg-white rounded-2xl border border-slate-200 p-4"><p className="text-sm text-slate-500">Giao dịch SePay gần nhất</p><p className="text-2xl font-bold tnum mt-1">{txs.length}</p></div>
+                        {SHOW_REVENUE && <div className="bg-white rounded-2xl border border-slate-200 p-4"><p className="text-sm text-slate-500">Giao dịch SePay gần nhất</p><p className="text-2xl font-bold tnum mt-1">{txs.length}</p></div>}
                     </div>
                     <form className="bg-white rounded-2xl border border-slate-200 p-4 flex flex-wrap gap-3 items-end" onSubmit={(e) => { e.preventDefault(); run('create', { op: 'create', code, turns: Number(turns) || 0 }); }}>
                         <label className="text-sm font-medium">Mã quỹ mới
@@ -155,34 +156,36 @@
                         <table className="w-full text-sm">
                             <caption className="text-left px-4 py-3 font-semibold">Mã quỹ</caption>
                             <thead className="text-left text-slate-500">
-                                <tr><th className="px-4 py-2">Mã quỹ · Tài khoản</th><th className="px-4 py-2">Lượt đã cấp</th><th className="px-4 py-2">Còn lại</th><th className="px-4 py-2">Điền thẻ AI</th><th className="px-4 py-2">Quét bài đọc</th><th className="px-4 py-2">Tổng tiền đã nạp</th><th className="px-4 py-2">Cập nhật</th><th className="px-4 py-2">Cộng / trừ hoặc đặt lại</th></tr>
+                                <tr><th className="px-4 py-2">Mã quỹ · Tài khoản</th><th className="px-4 py-2">Lượt đã cấp</th><th className="px-4 py-2">Còn lại</th><th className="px-4 py-2">Điền thẻ AI</th><th className="px-4 py-2">Quét bài đọc</th>{SHOW_REVENUE && <th className="px-4 py-2">Tổng tiền đã nạp</th>}<th className="px-4 py-2">Cập nhật</th><th className="px-4 py-2">Cộng / trừ hoặc đặt lại</th></tr>
                             </thead>
                             <tbody>
-                                {quotas.length ? quotas.map((row) => <QuotaRow key={row.code + ':' + row.balance + ':' + row.aiUsed + ':' + row.scans + ':' + row.aiCredits + ':' + row.scanGrant} row={row} busy={busy} onRun={run} />) : <tr><td className="px-4 py-6 text-slate-500" colSpan={8}>Chưa có mã quỹ nào được SePay cộng hoặc admin tạo.</td></tr>}
+                                {quotas.length ? quotas.map((row) => <QuotaRow key={row.code + ':' + row.balance + ':' + row.aiUsed + ':' + row.scans + ':' + row.aiCredits + ':' + row.scanGrant} row={row} busy={busy} onRun={run} />) : <tr><td className="px-4 py-6 text-slate-500" colSpan={SHOW_REVENUE ? 8 : 7}>Chưa có mã quỹ nào được SePay cộng hoặc admin tạo.</td></tr>}
                             </tbody>
                         </table>
                     </div>
                     <p className="text-xs text-slate-500">Lượt đã cấp là tổng lượt phòng thi đã cộng. Còn lại = đã cấp trừ số lần nộp bài. Điền thẻ và quét bài là hai sổ riêng: số đã dùng không bị xóa khi cộng thêm. Mỗi lần quét bài trừ 1 lượt quét và 10 lượt điền. Sinh viên bấm Kiểm tra chuyển khoản để nhận phần vừa cấp.</p>
-                    <div className="bg-white rounded-2xl border border-slate-200 overflow-x-auto">
-                        <table className="w-full text-sm">
-                            <caption className="text-left px-4 py-3 font-semibold">Lịch sử chuyển khoản SePay</caption>
-                            <thead className="text-left text-slate-500">
-                                <tr><th className="px-4 py-2">Thời gian</th><th className="px-4 py-2">Mã giao dịch</th><th className="px-4 py-2">Mã quỹ</th><th className="px-4 py-2">Số tiền</th><th className="px-4 py-2">Lượt</th><th className="px-4 py-2">Nội dung</th></tr>
-                            </thead>
-                            <tbody>
-                                {txs.length ? txs.map((tx) => (
-                                    <tr key={tx.id} className="border-t border-slate-100">
-                                        <td className="px-4 py-2 whitespace-nowrap">{when(tx.t)}</td>
-                                        <td className="px-4 py-2 tnum">{tx.id}</td>
-                                        <td className="px-4 py-2 tnum font-semibold">{tx.quotaId}</td>
-                                        <td className="px-4 py-2 tnum">{vnd(tx.amount)}</td>
-                                        <td className="px-4 py-2 tnum">+{tx.turns}</td>
-                                        <td className="px-4 py-2 max-w-xs truncate" title={tx.content}>{tx.content || '—'}</td>
-                                    </tr>
-                                )) : <tr><td className="px-4 py-6 text-slate-500" colSpan={6}>Chưa có giao dịch nào được ghi sau khi bản này chạy. Các lần nạp cũ không tự hiện lại.</td></tr>}
-                            </tbody>
-                        </table>
-                    </div>
+                    {SHOW_REVENUE && (
+                        <div className="bg-white rounded-2xl border border-slate-200 overflow-x-auto">
+                            <table className="w-full text-sm">
+                                <caption className="text-left px-4 py-3 font-semibold">Lịch sử chuyển khoản SePay</caption>
+                                <thead className="text-left text-slate-500">
+                                    <tr><th className="px-4 py-2">Thời gian</th><th className="px-4 py-2">Mã giao dịch</th><th className="px-4 py-2">Mã quỹ</th><th className="px-4 py-2">Số tiền</th><th className="px-4 py-2">Lượt</th><th className="px-4 py-2">Nội dung</th></tr>
+                                </thead>
+                                <tbody>
+                                    {txs.length ? txs.map((tx) => (
+                                        <tr key={tx.id} className="border-t border-slate-100">
+                                            <td className="px-4 py-2 whitespace-nowrap">{when(tx.t)}</td>
+                                            <td className="px-4 py-2 tnum">{tx.id}</td>
+                                            <td className="px-4 py-2 tnum font-semibold">{tx.quotaId}</td>
+                                            <td className="px-4 py-2 tnum">{vnd(tx.amount)}</td>
+                                            <td className="px-4 py-2 tnum">+{tx.turns}</td>
+                                            <td className="px-4 py-2 max-w-xs truncate" title={tx.content}>{tx.content || '—'}</td>
+                                        </tr>
+                                    )) : <tr><td className="px-4 py-6 text-slate-500" colSpan={6}>Chưa có giao dịch nào được ghi sau khi bản này chạy. Các lần nạp cũ không tự hiện lại.</td></tr>}
+                                </tbody>
+                            </table>
+                        </div>
+                    )}
                 </div>
             );
         };
@@ -253,7 +256,7 @@
                     <td className="px-4 py-3 tnum">{row.remaining != null ? row.remaining : row.balance}</td>
                     <td className="px-4 py-3 tnum text-xs leading-5">{row.aiUnlimited ? <>Không giới hạn<br />đã ghi {row.aiUsed}</> : <>đã dùng {row.aiUsed}/{row.aiLimit}<br />còn {row.aiLeft} · cấp thêm {row.aiCredits}</>}</td>
                     <td className="px-4 py-3 tnum text-xs leading-5">đã dùng {row.scans}/{row.scanCap}<br />còn {row.scanLeft} · cấp thêm {row.scanGrant}<br />hôm nay {row.scanToday}/15</td>
-                    <td className="px-4 py-3 tnum">{vnd(row.money)}</td>
+                    {SHOW_REVENUE && <td className="px-4 py-3 tnum">{vnd(row.money)}</td>}
                     <td className="px-4 py-3 whitespace-nowrap">{when(row.updated)}</td>
                     <td className="px-4 py-3">
                         <div className="flex flex-wrap gap-2">
@@ -1424,7 +1427,7 @@
                         </div>
                     </header>
                     <div className="flex flex-wrap gap-2 mb-4" role="tablist">
-                        <button type="button" role="tab" aria-selected={tab === 'quota'} className={tabClass('quota')} onClick={() => setTab('quota')}>Quản lý Máy & Doanh thu</button>
+                        <button type="button" role="tab" aria-selected={tab === 'quota'} className={tabClass('quota')} onClick={() => setTab('quota')}>{SHOW_REVENUE ? 'Quản lý Máy & Doanh thu' : 'Quản lý Mã quỹ'}</button>
                         <button type="button" role="tab" aria-selected={tab === 'visits'} className={tabClass('visits')} onClick={() => setTab('visits')}>Lượt truy cập</button>
                         <button type="button" role="tab" aria-selected={tab === 'feedback'} className={tabClass('feedback')} onClick={() => setTab('feedback')}>Phản hồi người dùng</button>
                         <button type="button" role="tab" aria-selected={tab === 'exams'} className={tabClass('exams')} onClick={() => setTab('exams')}>Kho Đề Hệ Thống</button>
