@@ -262,6 +262,7 @@
             'html.fpass-xmas .app-root[data-tier="obsidian"] .eos-ai { background: rgba(231, 199, 128, .16); color: #F2D99B; }',
             'html.fpass-xmas .app-root[data-tier="obsidian"] .plan-cta { background: #1C2735; border-color: rgba(231, 199, 128, .45); color: #F2D99B; }',
             'html.fpass-xmas .app-root[data-tier="obsidian"] .reward-toast { background: #141D29; border-color: rgba(52, 211, 153, .45); color: #F4F6FA; }',
+            'html.fpass-xmas .app-root[data-tier="obsidian"] .bg-ink { background: #1C2735; color: #F4F6FA; border: 1px solid #334155; }',
             'html.fpass-xmas .app-root[data-tier="obsidian"] .sched-card .src-opt { background: #1C2735; border-color: #2B3645; color: #B7C2D0; }',
             'html.fpass-xmas .app-root[data-tier="obsidian"] .sched-card .src-opt.is-on { background: #243244; color: #FFE4AA; box-shadow: inset 0 0 0 1px rgba(231, 199, 128, .55); }',
             'html.fpass-xmas .app-root[data-tier="obsidian"] .sched-card [aria-current="date"] { background: #A52A3C; color: #FFF9F0; }',

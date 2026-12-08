@@ -8165,8 +8165,17 @@
             };
             const addRow = () => addRowTo(null);
             const newGroup = () => {
-                const typed = drafts && drafts.list.some(x => x.questionOrWord.trim() || x.answerOrMeaning.trim());
-                if (typed) { toast('Lưu hoặc bỏ các dòng đang nhập trước khi tạo nhóm mới', 'info'); return; }
+                if (drafts && Array.isArray(drafts.list)) {
+                    const g = String(drafts.group || '').trim();
+                    const made = drafts.list.filter(x => x.questionOrWord.trim()).map(x => Sch.normalizeItem({
+                        type: 'vocab', group: g, questionOrWord: x.questionOrWord, answerOrMeaning: x.answerOrMeaning, wordType: x.wordType,
+                        ipa: x.ipa, vietSub: Sch.ipaToVi(x.ipa) || '', explanationOrExample: x.explanationOrExample, exampleVi: x.exampleVi, keywords: x.keywords
+                    }));
+                    if (made.length) {
+                        setItems(prev => prev.concat(made));
+                        toast('Đã lưu ' + made.length + ' từ đang nhập' + (g ? ' vào ' + g : '') + ' · mở nhóm mới', 'success');
+                    }
+                }
                 setDrafts(startDrafts(nextUnitName(groups), '__new'));
                 window.setTimeout(() => { const el = document.querySelector('.batch-add'); if (el) el.scrollIntoView({ block: 'center', behavior: 'smooth' }); }, 60);
             };
