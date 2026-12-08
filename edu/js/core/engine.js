@@ -21,6 +21,7 @@
                 case 'PACK_VIEW': return Object.assign({}, s, { view: ev.view, busy: ev.view === 'eos' || ev.view === 'burst' });
                 case 'SHELF': return Object.assign({}, s, { mode: 'bank', view: 'shelf', packId: null, busy: false });
                 case 'RELEASE': return Object.assign({}, s, { busy: false });
+                case 'RESTORE': return Object.assign({}, s, ev.state || {}, { busy: false });
                 default: return s;
             }
         }

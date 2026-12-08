@@ -10313,7 +10313,7 @@
                 let go = '';
                 go = readGo();
                 if (!go) return;
-                try { history.replaceState(null, '', location.pathname); } catch (e) {}
+                try { history.replaceState({ fpassNav: true, mode: nav.mode, tab: nav.tab, view: nav.view, packId: nav.packId, block: nav.block, inSession: !!session }, '', location.pathname); } catch (e) {}
                 if (go === 'today' || go === 'plan') dispatch({ type: 'TAB', tab: 'today', force: true });
                 else if (go === 'reading' || go === 'import') dispatch({ type: 'TAB', tab: 'library', force: true });
                 else if (go === 'exams') dispatch({ type: 'SWITCH_MODE', mode: 'bank', force: true });
@@ -10323,6 +10323,62 @@
                 else if (go === 'video') setGuideOpen(true);
                 else if (go === 'legal-id' || go === 'legal-pay' || go === 'legal-study') setLegalTab(go.slice(6));
             }, [loaded, planReady]);
+
+            /* Đồng bộ lịch sử trình duyệt (pushState / popstate) để nút Back quay lại đúng màn trước trong /app thay vì nhảy thẳng về trang chủ */
+            const histReady = useRef(false);
+            const fromPop = useRef(false);
+            const lastNavKey = useRef('');
+            const curSnapRef = useRef(null);
+            const navBusyRef = useRef(false);
+            navBusyRef.current = !!nav.busy;
+
+            useEffect(() => {
+                const safeView = (nav.view === 'eos' || nav.view === 'burst') ? 'pack' : nav.view;
+                const snap = { fpassNav: true, mode: nav.mode, tab: nav.tab, view: safeView, packId: nav.packId, block: nav.block, inSession: !!session };
+                const key = [snap.mode, snap.tab, snap.view, snap.packId || '', snap.inSession ? 1 : 0].join('|');
+                curSnapRef.current = snap;
+                if (!histReady.current) {
+                    histReady.current = true;
+                    lastNavKey.current = key;
+                    try { history.replaceState(snap, '', location.pathname + location.search); } catch (e) {}
+                    return;
+                }
+                if (fromPop.current) {
+                    fromPop.current = false;
+                    lastNavKey.current = key;
+                    return;
+                }
+                if (key !== lastNavKey.current) {
+                    lastNavKey.current = key;
+                    try { history.pushState(snap, '', location.pathname); } catch (e) {}
+                }
+            }, [nav.mode, nav.tab, nav.view, nav.packId, nav.block, session]);
+
+            useEffect(() => {
+                const onPop = (ev) => {
+                    const st = ev.state;
+                    if (!st || !st.fpassNav) return;
+                    if (navBusyRef.current && !confirm('Bạn đang giữa một ca / phòng thi. Thoát ra?')) {
+                        try { if (curSnapRef.current) history.pushState(curSnapRef.current, '', location.pathname); } catch (e) {}
+                        return;
+                    }
+                    fromPop.current = true;
+                    if (!st.inSession) setSession(null);
+                    dispatch({
+                        type: 'RESTORE',
+                        state: {
+                            mode: st.mode === 'bank' ? 'bank' : 'self',
+                            tab: st.tab || 'today',
+                            view: st.view || 'shelf',
+                            packId: st.packId || null,
+                            block: st.block || 'it'
+                        }
+                    });
+                    window.scrollTo(0, 0);
+                };
+                window.addEventListener('popstate', onPop);
+                return () => window.removeEventListener('popstate', onPop);
+            }, []);
 
             const cur = plan ? Plan.currentSlot(plan.slots, new Date(now)) : { kind: 'NONE', slot: null };
             const petNow = usePetEngine({ plan, now, tier: tierAttr, toast, setPlan });
