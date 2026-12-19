@@ -7,9 +7,7 @@
     <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' file: 'unsafe-inline' 'unsafe-eval' https://unpkg.com https://cdn.tailwindcss.com https://cdn.sheetjs.com https://accounts.google.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://accounts.google.com; font-src https://fonts.gstatic.com; img-src 'self' file: data: blob: https://img.vietqr.io https://accounts.google.com; media-src 'self' blob: https:; worker-src blob:; frame-src https://accounts.google.com https://www.youtube-nocookie.com https://www.tiktok.com https://drive.google.com; connect-src 'self' https://accounts.google.com https://*.workers.dev https://*.vercel.app https://*.netlify.app https://*.supabase.co http://localhost:* http://127.0.0.1:*; object-src 'none'; base-uri 'none'; form-action 'none'">
     <meta name="referrer" content="no-referrer">
     <meta name="theme-color" content="#F5F6F8">
-    <title>FPass</title>
-    <link rel="icon" href="/public/stickers/logo.png">
-    <link rel="apple-touch-icon" href="/public/stickers/logo.png">
+    <title>FPass — Đúng nhịp học, vững phòng thi</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
@@ -350,17 +348,16 @@
         .qp-overlay small { font-size: 12px; color: #6366F1; }
         @media (max-width: 767px) { .qp-head h3 { font-size: 15px; } .qp-xls { padding: 0 9px; } }
         @media (max-width: 359px) { .qp-xls span { display: none; } }
-        .import-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 12px; }
+        .import-bar { display: flex; align-items: center; gap: 8px; margin-bottom: 12px; }
         .imp-btn { display: inline-flex; align-items: center; justify-content: center; gap: 7px; height: 38px; padding: 0 14px; border-radius: 10px; border: 1px solid #CBD5E1; background: #fff; color: #1E293B; font-size: 13.5px; font-weight: 600; white-space: nowrap; box-shadow: 0 1px 2px rgba(0, 0, 0, .04); transition: border-color .15s ease, color .15s ease, background .15s ease; }
         .imp-btn svg { color: #4F46E5; flex-shrink: 0; }
-        .imp-btn:hover:not(:disabled) { border-color: #4F46E5; color: #4F46E5; background: #F5F3FF; }
-        .imp-btn:disabled { opacity: .45; cursor: not-allowed; }
+        .imp-btn:hover { border-color: #4F46E5; color: #4F46E5; background: #F5F3FF; }
         .imp-btn.is-ai svg { color: #7C3AED; }
         .imp-sample { margin-left: auto; font-size: 12.5px; color: var(--muted); text-decoration: underline; text-underline-offset: 3px; white-space: nowrap; }
         .imp-sample:hover { color: #4F46E5; }
         @media (max-width: 767px) {
-            .import-bar { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
-            .imp-btn { min-width: 0; height: 40px; padding: 0 8px; gap: 5px; font-size: 13px; }
+            .import-bar { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+            .imp-btn { min-width: 0; height: 40px; padding: 0 6px; gap: 5px; font-size: 13px; }
             .imp-sample { display: none; }
         }
         .batch-group { display: inline-flex; align-items: center; gap: 6px; min-width: 0; max-width: 100%; flex: 0 1 auto; padding: 2px 8px; border-radius: 8px; color: var(--muted); cursor: text; }
@@ -1347,7 +1344,8 @@
             .label { @apply block text-xs font-semibold mb-1; color: var(--ink-2); }
             .kbd { @apply inline-flex items-center justify-center min-w-[1.5rem] h-6 px-1.5 rounded-md text-[11px] font-semibold; font-family: 'JetBrains Mono', ui-monospace, monospace; background: var(--surface-2); border: 1px solid var(--border); border-bottom-width: 2px; color: var(--ink-2); }
             .tab { @apply inline-flex items-center gap-2 px-3 min-h-[40px] rounded-xl text-sm font-medium; color: var(--ink-2); }
-            .tab[aria-selected="true"] { background: var(--ink); color: #fff; }
+            /* Tab đang chọn: nền tím đậm + chữ trắng thay cho đen/trắng, để chế độ tối của trình duyệt (tự đảo màu nền) không làm chữ chìm vào nền. */
+            .tab[aria-selected="true"] { background: var(--primary); color: #fff; }
             .tab:hover:not([aria-selected="true"]) { background: var(--surface-2); }
         }
     </style>
@@ -1367,7 +1365,6 @@
     <script src="/js/data/catalog.js"></script>
     <script src="/js/core/dict.js?v=2"></script>
     <script src="/js/guide-video.js"></script>
-    <script src="/js/christmas.js" defer></script>
 
     <!-- ===================== UI KIT ===================== -->
     <script type="text/babel" data-presets="react" data-type="module">
@@ -1781,7 +1778,6 @@
                     if (summary.todayCount === 1) { showReward(summary.streak); return; }
                     const goal = summary.rank.next == null ? String(summary.total) : (summary.total + '/' + summary.rank.next);
                     if (toast) toast('+1 phiếu · ' + line + ' · ' + goal, 'success', 2800);
-                    if (window.FPassChristmas && window.FPassChristmas.celebrate) window.FPassChristmas.celebrate();
                 }).catch(() => { if (toast) toast('+1 phiếu · ' + line, 'success', 2800); });
             }).catch(() => {});
         };
@@ -1961,7 +1957,7 @@
             }, [pick]);
             const choose = (option, locked) => pickIdentity(option, locked, () => setPick(false));
             return (
-                <section className="card xmas-snow-card xmas-card-holly p-4 text-left sm:p-5" data-snow-surface="identity-card" aria-label="Bản sắc hôm nay" ref={box}>
+                <section className="card p-4 text-left sm:p-5" aria-label="Bản sắc hôm nay" ref={box}>
                     <p className="text-xs font-semibold tracking-[0.14em] text-muted">BẢN SẮC</p>
                     <h2 className="mt-0.5">
                         <button type="button" onClick={() => setPick(v => !v)} aria-expanded={pick} aria-haspopup="dialog" onMouseDown={(e) => e.preventDefault()} className="identity-title text-left text-lg font-bold leading-tight text-ink sm:text-xl">{name}</button>
@@ -1982,11 +1978,11 @@
                                         : <>{summary.total}/{rank.next} phiếu <span aria-hidden="true">→</span> <b className="font-semibold text-[#4338CA]">Cấp {rank.level + 1}: {rankName(rank.level + 1)}</b></>}</span>
                                 </div>
                                 <div className="mt-1.5 h-2 overflow-hidden rounded-full bg-[#E2E8F0]" role="progressbar" aria-valuemin={0} aria-valuemax={rank.next == null ? summary.total : rank.next} aria-valuenow={summary.total} aria-label={rank.next == null ? 'Đã đạt cấp cao nhất' : 'Tiến độ tới cấp ' + (rank.level + 1)}>
-                                    <div className="xmas-candy-bar h-full rounded-full bg-[#4338CA]" style={{ width: (progress * 100) + '%' }} />
+                                    <div className="h-full rounded-full bg-[#4338CA]" style={{ width: (progress * 100) + '%' }} />
                                 </div>
                             </div>
                             <div>
-                                <p className="mb-1.5 text-xs text-ink2">Tuần này · <span className="xmas-streak-glow">chuỗi <b className="tnum font-semibold text-ink">{pulse.streak}</b> ngày</span></p>
+                                <p className="mb-1.5 text-xs text-ink2">Tuần này · chuỗi <b className="tnum font-semibold text-ink">{pulse.streak}</b> ngày</p>
                                 <ol className="week-dots" aria-label={'Tuần này, ' + week.filter(d => d.on).length + ' ngày có phiếu'}>
                                     {week.map(d => (
                                         <li key={d.date} className={(d.on ? 'is-on' : '') + (d.today ? ' is-today' : '') + (d.future ? ' is-future' : '')} title={d.date + (d.on ? ' · có phiếu' : '')}>
@@ -2224,11 +2220,6 @@
                 u.rate = rate || 0.8;
                 u.volume = 1;
                 heldUtterance = u;
-                if (window.FPassChristmas && window.FPassChristmas.duck) {
-                    window.FPassChristmas.duck(Math.max(1800, String(text).length * 95));
-                    u.onend = () => window.FPassChristmas.unduck && window.FPassChristmas.unduck();
-                    u.onerror = () => window.FPassChristmas.unduck && window.FPassChristmas.unduck();
-                }
                 try { synth.resume(); } catch (e) {}
                 try { synth.speak(u); } catch (e) {}
             };
@@ -3826,7 +3817,9 @@
             const [done, setDone] = useState(false);
             const [known, setKnown] = useState([]);
             const [forgot, setForgot] = useState([]);
-            const [face, setFace] = useState('recall');
+            /* Mặt trước thẻ: recall = Gợi nhớ, recognize = Anh → Việt, meaning = Việt → Anh. Nhớ lựa chọn cho lần sau. */
+            const [face, setFaceRaw] = useState(() => { const v = Store.prefs.get('flashFace', 'recall'); return ['recall', 'recognize', 'meaning'].indexOf(v) >= 0 ? v : 'recall'; });
+            const setFace = (v) => { setFaceRaw(v); setFlipped(false); try { Store.prefs.set('flashFace', v); } catch (e) {} };
             const [mode, setMode] = useState(session.mode === 'test' ? 'test' : session.mode === 'listen' ? 'listen' : 'flash');
             const [typed, setTyped] = useState('');
             const [result, setResult] = useState(null);
@@ -4025,7 +4018,9 @@
 
             const cloze = t && !isMcq ? Sch.blankOut(t.explanationOrExample || '', t.questionOrWord) : '';
             const hasBlank = cloze.indexOf('_____') >= 0;
-            const front = !t ? '' : isMcq ? t.questionOrWord : (face === 'recognize' ? t.questionOrWord : Sch.recallPromptOf(t));
+            const viFront = !t || isMcq ? '' : String(t.answerOrMeaning || '').trim();
+            const faceNow = face === 'meaning' && !viFront ? 'recall' : face;
+            const front = !t ? '' : isMcq ? t.questionOrWord : (faceNow === 'recognize' ? t.questionOrWord : faceNow === 'meaning' ? viFront : Sch.recallPromptOf(t));
 
             return (
                 <div className="max-w-3xl mx-auto">
@@ -4060,7 +4055,8 @@
                                 <div className="flex flex-wrap justify-center gap-2 mb-3">
                                     <div role="tablist" aria-label="Mặt trước" className="flex gap-1 p-1 rounded-xl bg-surface border border-line">
                                         <button type="button" role="tab" aria-selected={face === 'recall'} className="tab min-h-[36px]" onClick={() => setFace('recall')}>Gợi nhớ</button>
-                                        <button type="button" role="tab" aria-selected={face === 'recognize'} className="tab min-h-[36px]" onClick={() => setFace('recognize')}>Nhận mặt chữ</button>
+                                        <button type="button" role="tab" aria-selected={face === 'recognize'} className="tab min-h-[36px]" title="Nhận mặt chữ: thấy từ tiếng Anh, đoán nghĩa tiếng Việt" onClick={() => setFace('recognize')}>Anh → Việt</button>
+                                        <button type="button" role="tab" aria-selected={face === 'meaning'} className="tab min-h-[36px]" title="Thấy nghĩa tiếng Việt, nhớ ra từ tiếng Anh" onClick={() => setFace('meaning')}>Việt → Anh</button>
                                     </div>
                                     {preparing && <span className="text-sm text-muted self-center">Đang soạn câu hỏi gợi nhớ…</span>}
                                 </div>
@@ -4071,8 +4067,8 @@
                                     <div className="face front card rounded-3xl overflow-hidden" style={{ boxShadow: '0 20px 25px -5px rgba(15,23,42,.08), 0 8px 10px -6px rgba(15,23,42,.04), 0 0 0 1px rgba(15,23,42,.06)' }}>
                                         <div className="h-1.5" style={{ background: Sch.groupColor(t.group || t.questionOrWord) }} />
                                         <div className="px-6 sm:px-10 pt-10 pb-8 flex flex-col items-center text-center">
-                                            <p className="text-xs font-semibold uppercase tracking-wider text-muted mb-4 text-flow">{t.group || 'Chưa nhóm'} · {isMcq ? 'Câu hỏi' : face === 'recognize' ? 'Từ' : 'Gợi nhớ'}</p>
-                                            <p className={'font-semibold text-ink text-flow reading ' + (!isMcq && face === 'recognize' ? 'text-4xl' : 'text-xl sm:text-2xl')}>
+                                            <p className="text-xs font-semibold uppercase tracking-wider text-muted mb-4 text-flow">{t.group || 'Chưa nhóm'} · {isMcq ? 'Câu hỏi' : faceNow === 'recognize' ? 'Từ' : faceNow === 'meaning' ? 'Nghĩa → từ tiếng Anh' : 'Gợi nhớ'}</p>
+                                            <p className={'font-semibold text-ink text-flow reading ' + (!isMcq && faceNow === 'recognize' ? 'text-4xl' : !isMcq && faceNow === 'meaning' ? 'text-2xl sm:text-3xl' : 'text-xl sm:text-2xl')}>
                                                 <Hl text={front} keywords={t.keywords} on={hl} />
                                             </p>
                                             {isMcq && (
@@ -4080,7 +4076,7 @@
                                                     {t.options.map((o, i) => o ? <li key={i} className="text-flow text-ink2"><span className="tnum font-semibold mr-2">{Sch.LETTERS[i]}.</span>{o}</li> : null)}
                                                 </ol>
                                             )}
-                                            {!isMcq && face === 'recognize' && t.ipa && <p className="text-lg text-ink2 mt-3">{t.ipa}</p>}
+                                            {!isMcq && faceNow === 'recognize' && t.ipa && <p className="text-lg text-ink2 mt-3">{t.ipa}</p>}
                                             <p className="text-sm text-muted mt-8">Nhấn thẻ hoặc <Kbd>Space</Kbd> để lật</p>
                                         </div>
                                     </div>
@@ -5068,7 +5064,7 @@
                     const now = !done && !s.nghi && s.id === activeId;
                     return (
                         <li key={s.id} className={'slot-node' + (done ? ' is-done' : '') + (now ? ' is-now' : '') + (s.nghi ? ' is-off' : '')} aria-current={now ? 'step' : undefined}>
-                            <span className="slot-dot" data-snow-surface={s.nghi ? undefined : 'timeline-node'}>{done ? <Icon name="check" size={16} stroke={3} /> : s.nghi ? <Icon name="x" size={14} /> : s.id}</span>
+                            <span className="slot-dot">{done ? <Icon name="check" size={16} stroke={3} /> : s.nghi ? <Icon name="x" size={14} /> : s.id}</span>
                             <span className="slot-time tnum">{s.nghi ? 'Nghỉ' : Plan.hhmmOf(Plan.triggerMin(s))}</span>
                             <span className="slot-name">{s.anchorLabel}{done ? ' · xong' : ''}</span>
                         </li>
@@ -5746,21 +5742,7 @@
             return (
                 <svg className={'ck-buddy b-' + kind + ' mood-' + m + (still ? ' is-static' : '')} viewBox="0 0 120 100" aria-hidden="true" focusable="false">
                     <g className="pet-body">{PET_BASE[kind]}</g>
-                    <g className="xmas-pet-scarf">
-                        <path d="M36 80 Q60 91 84 80 L82 87 Q60 97 38 87 Z" fill="#B91C1C" stroke="#7F1D1D" strokeWidth="1.6" strokeLinejoin="round" />
-                        <path d="M47 84.5 L49 90.5 M60 86.5 L60 92.5 M72 84.5 L70 90.5" stroke="#F8B229" strokeWidth="1.8" strokeLinecap="round" />
-                        <path d="M68 85 L77 83 L80 96 L71 98 Z" fill="#991B1B" stroke="#7F1D1D" strokeWidth="1.5" strokeLinejoin="round" />
-                        <path d="M70 92 L79 90" stroke="#F8B229" strokeWidth="1.8" strokeLinecap="round" />
-                    </g>
-                    <g className="b-face">
-                        <g className="b-look"><PetMoodLayer a={a} mood={m} bare={bare} /></g>
-                        <PetAccessoryLayer a={a} level={level} dim={m === 'sulking'} />
-                        <g className="xmas-pet-hat" transform={'translate(60 ' + (a.hatY - 1) + ')'}>
-                            <path d="M-20 4 C-16 -16 6 -23 20 -10 C25 -5 27 0 24 4 C19 -1 14 -2 9 2 C4 5 -12 6 -20 4 Z" fill="#C81E2F" stroke="#6B111E" strokeWidth="1.6" strokeLinejoin="round" />
-                            <ellipse cx="0" cy="4.5" rx="22" ry="5.5" fill="#FFFFFF" stroke="#CBD8EA" strokeWidth="1.4" />
-                            <circle cx="25" cy="4.5" r="5" fill="#FFFFFF" stroke="#CBD8EA" strokeWidth="1.3" />
-                        </g>
-                    </g>
+                    <g className="b-face"><g className="b-look"><PetMoodLayer a={a} mood={m} bare={bare} /></g><PetAccessoryLayer a={a} level={level} dim={m === 'sulking'} /></g>
                 </svg>
             );
         };
@@ -6307,7 +6289,7 @@
             </span>
             );
         };
-        const ClockStudio = ({ photo, photoOk, tier, busy, onPick, onRemove, onCrop, onClose, sample, pet, xmasCanRestore, onRestoreXmas }) => {
+        const ClockStudio = ({ photo, photoOk, tier, busy, onPick, onRemove, onCrop, onClose, sample, pet }) => {
             const style = useClockStyle();
             const kind = resolveBuddy(style, tier);
             const shown = dimPhoto(photo, style.dim);
@@ -6371,11 +6353,6 @@
                             {photo && onCrop && (
                                 <button type="button" className="btn btn-secondary btn-sm" disabled={busy} onClick={onCrop} title="Cắt, căn và phóng to ảnh">
                                     <Icon name="crop" size={14} /> Cắt ảnh
-                                </button>
-                            )}
-                            {xmasCanRestore && onRestoreXmas && (
-                                <button type="button" className="btn btn-secondary btn-sm" disabled={busy} onClick={onRestoreXmas} title="Dùng lại ảnh nền Đêm Giáng Sinh mặc định">
-                                    Khôi phục nền Giáng Sinh
                                 </button>
                             )}
                             {photo && (
@@ -6502,22 +6479,11 @@
             const clockStyle = useClockStyle();
             const fundNow = useFund();
             const tierNow = skinOf(fundNow, useSkinPref());
-            const [xmasTick, setXmasTick] = useState(0);
-            const [xmasPhotoMode, setXmasPhotoMode] = useState(() => Store.prefs.get('xmasPhotoMode', 'default'));
-            useEffect(() => {
-                if (!window.FPassChristmas || !window.FPassChristmas.subscribe) return undefined;
-                return window.FPassChristmas.subscribe(() => setXmasTick(n => n + 1));
-            }, []);
-            const xmasOn = !!(window.FPassChristmas && window.FPassChristmas.isEnabled && window.FPassChristmas.isEnabled());
-            const xmasCfg = xmasOn && window.FPassChristmas.getConfig ? window.FPassChristmas.getConfig() : null;
-            const xmasUser = xmasOn && window.FPassChristmas.getUserPrefs ? window.FPassChristmas.getUserPrefs() : null;
-            const xmasBgAllowed = !!(xmasOn && (!xmasCfg || xmasCfg.seasonalBg !== false) && (!xmasUser || xmasUser.seasonalBg !== false));
-            const useXmasDefaultBg = xmasBgAllowed && xmasPhotoMode !== 'custom';
             /* Ảnh nền riêng là quyền lợi Obsidian: hết gói thì ảnh vẫn lưu trên máy nhưng tạm ẩn, lên gói lại là hiện. */
             const photoOk = obsidianOf(fundNow);
-            const photo = (!useXmasDefaultBg && photoOk) ? savedPhoto : null;
+            const photo = photoOk ? savedPhoto : null;
             const shown = dimPhoto(photo, clockStyle.dim);
-            const look = clockLook(clockStyle, tierNow, useXmasDefaultBg ? { tone: 'dark', lum: 0.1 } : shown);
+            const look = clockLook(clockStyle, tierNow, shown);
             const petNow = usePetNow();
             const [studio, setStudio] = useState(false);
             const [photoBusy, setPhotoBusy] = useState(false);
@@ -6530,17 +6496,11 @@
                     const baked = await bakeCrop(cropJob.src, crop, aspect);
                     try { savePhoto(Object.assign(baked, { orig: cropJob.src })); }
                     catch (e) { savePhoto(baked); }
-                    if (xmasBgAllowed) { Store.prefs.set('xmasPhotoMode', 'custom'); setXmasPhotoMode('custom'); }
                     setCropJob(null);
                     if (toast) toast(cropJob.isNew ? (dimPhoto(baked, clockStyle.dim).tone === 'dark' ? 'Đã đặt ảnh nền · chữ trắng cho dễ đọc' : 'Đã đặt ảnh nền · chữ đậm cho dễ đọc') : 'Đã cập nhật khung ảnh', 'success');
                 } catch (err) {
                     if (toast) toast((err && err.message) || 'Chưa lưu được ảnh.', 'error');
                 }
-            };
-            const restoreXmasBg = () => {
-                Store.prefs.set('xmasPhotoMode', 'default');
-                setXmasPhotoMode('default');
-                if (toast) toast('Đã khôi phục hình nền Đêm Giáng Sinh mặc định', 'success');
             };
             const pickPhoto = async (file) => {
                 if (!file) return;
@@ -6594,31 +6554,11 @@
             const petState = petNow.state;
             const petAction = () => (live ? onStart(false) : cardCount ? onStudyNow() : onAddFirst());
             const pet = petNow.enabled ? { kind: petNow.kind, mood: petState.mood, level: petNow.level, hearts: petState.hearts, message: petState.message, interactive: true, autoSay: true, onAction: petAction } : null;
-            const lightText = useXmasDefaultBg ? true : (shown ? shown.tone === 'dark' : tierNow !== 'ivory');
-            const cardStyle = useXmasDefaultBg
-                ? { backgroundImage: 'url("/public/christmas-bg.webp")' }
-                : (shown ? { backgroundImage: 'url("' + shown.src + '")', '--bg-dim': clockStyle.dim / 100 } : undefined);
+            const lightText = shown ? shown.tone === 'dark' : tierNow !== 'ivory';
             return (
                 <>
-                <section ref={cardRef} data-snow-surface="pet-bottom" className={'cmd-card flex flex-col p-5 text-left sm:p-7' + (useXmasDefaultBg ? ' is-xmas-bg photo-dark' : (shown ? ' has-photo photo-' + shown.tone : ''))} aria-label="Ca học hôm nay" onPointerMove={moveSpot}
-                    style={cardStyle}>
-                    <svg className="xmas-fairy-lights" viewBox="0 0 600 36" preserveAspectRatio="none" aria-hidden="true" focusable="false">
-                        <path d="M0 4 Q75 24 150 6 Q225 24 300 6 Q375 24 450 6 Q525 24 600 4" fill="none" stroke="rgba(248,178,41,0.55)" strokeWidth="1.2" />
-                        <g className="xmas-bulb-a">
-                            <circle cx="45" cy="14" r="6" fill="rgba(248,178,41,0.22)" /><circle cx="45" cy="14" r="2.6" fill="#F8B229" />
-                            <circle cx="150" cy="8" r="6" fill="rgba(253,230,138,0.22)" /><circle cx="150" cy="8" r="2.5" fill="#FDE68A" />
-                            <circle cx="262" cy="15" r="6" fill="rgba(248,178,41,0.22)" /><circle cx="262" cy="15" r="2.6" fill="#F8B229" />
-                            <circle cx="375" cy="15" r="6" fill="rgba(253,230,138,0.22)" /><circle cx="375" cy="15" r="2.5" fill="#FDE68A" />
-                            <circle cx="488" cy="14" r="6" fill="rgba(248,178,41,0.22)" /><circle cx="488" cy="14" r="2.6" fill="#F8B229" />
-                        </g>
-                        <g className="xmas-bulb-b">
-                            <circle cx="98" cy="15" r="6" fill="rgba(253,230,138,0.22)" /><circle cx="98" cy="15" r="2.5" fill="#FDE68A" />
-                            <circle cx="206" cy="15" r="6" fill="rgba(248,178,41,0.22)" /><circle cx="206" cy="15" r="2.6" fill="#F8B229" />
-                            <circle cx="300" cy="8" r="6" fill="rgba(248,178,41,0.22)" /><circle cx="300" cy="8" r="2.6" fill="#F8B229" />
-                            <circle cx="432" cy="12" r="6" fill="rgba(248,178,41,0.22)" /><circle cx="432" cy="12" r="2.6" fill="#F8B229" />
-                            <circle cx="552" cy="13" r="6" fill="rgba(253,230,138,0.22)" /><circle cx="552" cy="13" r="2.5" fill="#FDE68A" />
-                        </g>
-                    </svg>
+                <section ref={cardRef} className={'cmd-card flex flex-col p-5 text-left sm:p-7' + (shown ? ' has-photo photo-' + shown.tone : '')} aria-label="Ca học hôm nay" onPointerMove={moveSpot}
+                    style={shown ? { backgroundImage: 'url("' + shown.src + '")', '--bg-dim': clockStyle.dim / 100 } : undefined}>
                     <ChronoDial />
                     <FlowLines />
                     {photo && <span className="cmd-photo-scrim" aria-hidden="true" />}
@@ -6641,7 +6581,7 @@
                         </p>
                         {live ? (
                             <>
-                                <h2 className="mt-2 text-3xl font-extrabold leading-tight tracking-tight sm:text-4xl"><PetPerch pet={pet} light={lightText}><span className="xmas-title-hat">{late ? 'Vẫn kịp gỡ ca này' : 'Đến giờ học rồi'}</span></PetPerch></h2>
+                                <h2 className="mt-2 text-3xl font-extrabold leading-tight tracking-tight sm:text-4xl"><PetPerch pet={pet} light={lightText}>{late ? 'Vẫn kịp gỡ ca này' : 'Đến giờ học rồi'}</PetPerch></h2>
                                 <p className="mt-2 text-sm leading-6 text-indigo-100">
                                     {late
                                         ? 'Ca bắt đầu lúc ' + Plan.hhmmOf(startMin) + '. Học bù bản rút gọn ' + full + ' thẻ là xong ca.'
@@ -6649,7 +6589,7 @@
                                 </p>
                             </>
                         ) : (
-                            <p className="tnum mt-1 text-5xl font-semibold tracking-tight sm:text-6xl" role="timer" aria-live="off" aria-label={big}><span className="xmas-title-hat"><ClockFace text={big} face={clockStyle.face} look={look} big pet={pet} /></span></p>
+                            <p className="tnum mt-1 text-5xl font-semibold tracking-tight sm:text-6xl" role="timer" aria-live="off" aria-label={big}><ClockFace text={big} face={clockStyle.face} look={look} big pet={pet} /></p>
                         )}
                         {cur.kind === 'ALL_DONE' && firstSlot && <p className="mt-1 text-sm text-indigo-100">Ca đầu tiên ngày mai lúc {firstSlot.time}. Không nợ thẻ sang mai.</p>}
                         <div className="mt-6 lg:mt-auto lg:pt-6"><SlotPath slots={plan.slots} activeId={slot && slot.id} /></div>
@@ -6657,23 +6597,23 @@
                         <div className="mt-6 flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center lg:mt-auto lg:pt-6">
                             {live && (
                                 <>
-                                    <button type="button" className="cmd-go" data-snow-surface="cta-primary" onClick={() => onStart(false)}><Icon name="play" size={18} /> {resume ? 'Học tiếp' : 'Học đủ'} ca {slot.id} · {full} thẻ</button>
-                                    <button type="button" className="cmd-alt" data-snow-surface="cta-secondary" onClick={() => onStart(true)}><Icon name="zap" size={17} /> Chạm đáy 30s · {lean} thẻ</button>
+                                    <button type="button" className="cmd-go" onClick={() => onStart(false)}><Icon name="play" size={18} /> {resume ? 'Học tiếp' : 'Học đủ'} ca {slot.id} · {full} thẻ</button>
+                                    <button type="button" className="cmd-alt" onClick={() => onStart(true)}><Icon name="zap" size={17} /> Chạm đáy 30s · {lean} thẻ</button>
                                 </>
                             )}
-                            {cur.kind === 'GATE' && <button type="button" className="cmd-go" data-snow-surface="cta-primary" onClick={onGate}><Icon name="book" size={18} /> Tiếp tục pha 2</button>}
+                            {cur.kind === 'GATE' && <button type="button" className="cmd-go" onClick={onGate}><Icon name="book" size={18} /> Tiếp tục pha 2</button>}
                             {cur.kind === 'ALL_DONE' && (
                                 <>
-                                    <button type="button" className="cmd-go" data-snow-surface="cta-primary" onClick={onBonus} disabled={!cardCount}><Icon name="plus" size={18} /> Còn hứng? Thêm 5 thẻ</button>
-                                    <button type="button" className="cmd-alt" data-snow-surface="cta-secondary" onClick={onReceipt}><Icon name="copy" size={16} /> Copy phiếu hoàn thành</button>
+                                    <button type="button" className="cmd-go" onClick={onBonus} disabled={!cardCount}><Icon name="plus" size={18} /> Còn hứng? Thêm 5 thẻ</button>
+                                    <button type="button" className="cmd-alt" onClick={onReceipt}><Icon name="copy" size={16} /> Copy phiếu hoàn thành</button>
                                 </>
                             )}
                             {!live && slot && cur.kind !== 'GATE' && cur.kind !== 'ALL_DONE' && (!cardCount ? (
-                                <button type="button" className="cmd-go is-first" data-snow-surface="cta-primary" onClick={onAddFirst}>
+                                <button type="button" className="cmd-go is-first" onClick={onAddFirst}>
                                     <Icon name="plus" size={18} /> Thêm thẻ đầu tiên <span aria-hidden="true">→</span>
                                 </button>
                             ) : (
-                                <button type="button" className="cmd-go" data-snow-surface="cta-primary" onClick={onStudyNow}>
+                                <button type="button" className="cmd-go" onClick={onStudyNow}>
                                     <Icon name="play" size={18} /> {cur.early ? 'Vào sớm ca ' + slot.id + ' · ' + full + ' thẻ' : 'Học ngay ' + quick + ' thẻ'}
                                 </button>
                             ))}
@@ -6687,16 +6627,15 @@
                                             : 'Đến giờ, app gõ chuông và nháy tiêu đề tab để nhắc. Có thể treo tab cả ngày.'}
                         </p>
                         {/* Tóm tắt ngày: ghim đáy thẻ để cột trái cân với cột phải, không để mảng màu trống. */}
-                        <div className="mt-auto pt-5"><div className="cmd-sum-wrap"><dl className="cmd-sum" data-snow-surface="pet-stats">
-                            <div><span className="xmas-stat-ic" aria-hidden="true"><Icon name="book" size={20} stroke={1.7} /></span><div className="min-w-0"><dt>Ca đã xong</dt><dd className="tnum">{slotsDone}/{activeSlots.length}</dd></div></div>
-                            <div><span className="xmas-stat-ic" aria-hidden="true"><Icon name="layers" size={20} stroke={1.7} /></span><div className="min-w-0"><dt>Thẻ đã học hôm nay</dt><dd className="tnum">{cardsToday}</dd></div></div>
-                            <div><span className="xmas-stat-ic" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"><path d="M21 8v13H3V8"/><path d="M1 3h22v5H1z"/><path d="M10 12h4"/></svg></span><div className="min-w-0"><dt>Thẻ trong kho</dt><dd className="tnum">{cardCount}</dd></div></div>
-                        </dl></div></div>
+                        <div className="mt-auto pt-5"><dl className="cmd-sum">
+                            <div><dt>Ca đã xong</dt><dd className="tnum">{slotsDone}/{activeSlots.length}</dd></div>
+                            <div><dt>Thẻ đã học hôm nay</dt><dd className="tnum">{cardsToday}</dd></div>
+                            <div><dt>Thẻ trong kho</dt><dd className="tnum">{cardCount}</dd></div>
+                        </dl></div>
                     </div>
                 </section>
                 {studio && <ClockStudio photo={photo} photoOk={photoOk} tier={tierNow} busy={photoBusy} pet={petState} sample={big && /\d/.test(big) ? big : '12:34:56'} onPick={pickPhoto}
-                    xmasCanRestore={xmasBgAllowed && xmasPhotoMode === 'custom'} onRestoreXmas={restoreXmasBg}
-                    onRemove={() => { savePhoto(null); if (xmasBgAllowed) { Store.prefs.set('xmasPhotoMode', 'default'); setXmasPhotoMode('default'); } if (toast) toast('Đã xóa ảnh, đồng hồ về nền mặc định', 'info'); }} onCrop={openCrop} onClose={() => setStudio(false)} />}
+                    onRemove={() => { savePhoto(null); if (toast) toast('Đã xóa ảnh, đồng hồ về nền mặc định', 'info'); }} onCrop={openCrop} onClose={() => setStudio(false)} />}
                 {cropJob && <PhotoCropper src={cropJob.src} init={cropJob.init} aspect={cardAspect()} dim={clockStyle.dim} onCancel={() => setCropJob(null)} onSave={saveCrop} />}
                 </>
             );
@@ -6711,7 +6650,7 @@
             ];
             const n = steps.filter(s => s.done).length;
             return (
-                <section className="card xmas-snow-card xmas-snow-b h-full p-5" aria-label="Bắt đầu với FPass">
+                <section className="card h-full p-5" aria-label="Bắt đầu với FPass">
                     <div className="flex items-start justify-between gap-3">
                         <div>
                             <p className="text-xs font-semibold uppercase tracking-[0.14em] text-primary">Lần đầu dùng FPass?</p>
@@ -6720,7 +6659,7 @@
                         <button type="button" className="btn btn-ghost btn-sm -mr-2 text-muted" onClick={onHide}>Ẩn</button>
                     </div>
                     <div className="mt-3 flex items-center gap-3" aria-label={'Đã xong ' + n + ' trên 3 bước'}>
-                        <div className="h-2 flex-1 overflow-hidden rounded-full bg-surface2"><div className="xmas-candy-bar h-full rounded-full bg-primary transition-all" style={{ width: (n / 3 * 100) + '%' }} /></div>
+                        <div className="h-2 flex-1 overflow-hidden rounded-full bg-surface2"><div className="h-full rounded-full bg-primary transition-all" style={{ width: (n / 3 * 100) + '%' }} /></div>
                         <span className="tnum text-xs font-semibold text-ink2">{n}/3</span>
                     </div>
                     <ol className="mt-4 space-y-2">
@@ -6799,7 +6738,7 @@
             const p2 = (slot && slot.phase2_externalTask) || {};
             const perm = window.Notification ? Notification.permission : 'denied';
             return (
-                <section className="card sched-card xmas-snow-card xmas-snow-b p-4 scroll-mt-24 sm:p-5" data-snow-surface="schedule-card" aria-label="Lịch tuần" ref={editRef}>
+                <section className="card sched-card p-4 scroll-mt-24 sm:p-5" aria-label="Lịch tuần" ref={editRef}>
                     <p className="text-xs font-semibold uppercase tracking-[0.14em] text-muted">Lịch học</p>
                     <div className="my-2 grid grid-cols-7 gap-1 text-center text-xs" aria-label="Ngày trong tuần">
                         {Plan.WEEK.map(k => (
@@ -6821,7 +6760,7 @@
                     </div>
                     {plan.slots.some(s => s.dienTam) && <p className="mt-3 text-sm text-warn text-flow">Một vài phần sách hôm nay đang là buổi ôn tạm. Sửa lịch ngày mai nếu khác.</p>}
                     <div className="mt-4 flex flex-wrap gap-2">
-                        {!setupDone && <button type="button" className="btn btn-primary btn-sm xmas-holly-btn" onClick={onSetup}><Icon name="calendar" size={14} /> {account ? 'Đặt giờ 3 ca của bạn' : 'Đăng nhập để đặt giờ riêng'}</button>}
+                        {!setupDone && <button type="button" className="btn btn-primary btn-sm" onClick={onSetup}><Icon name="calendar" size={14} /> {account ? 'Đặt giờ 3 ca của bạn' : 'Đăng nhập để đặt giờ riêng'}</button>}
                         <button type="button" onClick={() => setEditOpen(v => !v)} aria-expanded={editOpen} className="btn btn-secondary btn-sm"><Icon name="pen" size={14} /> Sửa lịch tuần</button>
                         {perm === 'default' && <button type="button" onClick={askNotify} className="btn btn-ghost btn-sm"><Icon name="bell" size={14} /> Bật nhắc khi đến giờ</button>}
                     </div>
@@ -6912,10 +6851,6 @@
                         <div>
                             <p className="text-sm font-medium capitalize text-muted">{dateText}</p>
                             <div className="mt-0.5"><IdentityGreeting greet={greetOf(new Date(now))} name={name} /></div>
-                            <p className="xmas-hero-msg">
-                                <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l2.4 7.2L22 12l-7.6 2.8L12 22l-2.4-7.2L2 12l7.6-2.8z"/></svg>
-                                <span>{window.FPassChristmas && window.FPassChristmas.seasonalGreeting ? window.FPassChristmas.seasonalGreeting() : 'Một mùa đông ấm áp, một ngày tiến bộ.'}</span>
-                            </p>
                         </div>
                         <HeroStats done={doneCount} total={active.length} />
                     </div>
@@ -7199,19 +7134,10 @@
                                 <AiPin onClick={fill} busy={busy} disabled={!String(d.questionOrWord || '').trim()} label="AI giải thích" />
                             </span>
                         ) : (
-                            <>
-                                <WordSuggest value={d.questionOrWord} autoFocus ariaLabel="Từ / cụm từ tiếng Anh"
-                                    onChange={(v) => set('questionOrWord', v)} onPick={(e) => setD(x => Object.assign({}, x, fillFromDict(x, e)))}>
-                                    <AiPin onClick={fill} busy={busy} disabled={!String(d.questionOrWord || '').trim()} label="AI điền" />
-                                </WordSuggest>
-                                {String(d.questionOrWord || '').trim() && (
-                                    <div className="word-say !p-0 !mt-1.5">
-                                        <button type="button" onClick={() => speak(String(d.questionOrWord).trim(), 0.7)} className="word-say-btn" aria-label={'Nghe ' + String(d.questionOrWord).trim()} title="Nghe phát âm"><Icon name="volume" size={13} /></button>
-                                        {d.ipa && <span className="word-ipa">{d.ipa}</span>}
-                                        {Sch.readingOf(d) && <span className="text-muted">· {Sch.readingOf(d)}</span>}
-                                    </div>
-                                )}
-                            </>
+                            <WordSuggest value={d.questionOrWord} autoFocus ariaLabel="Từ / cụm từ tiếng Anh"
+                                onChange={(v) => set('questionOrWord', v)} onPick={(e) => setD(x => Object.assign({}, x, fillFromDict(x, e)))}>
+                                <AiPin onClick={fill} busy={busy} disabled={!String(d.questionOrWord || '').trim()} label="AI điền" />
+                            </WordSuggest>
                         )}
                     </div>
                     {mcq ? (
@@ -7322,13 +7248,7 @@
                                             onChange={(e) => patch(x.key, { explanationOrExample: e.target.value })}
                                             onKeyDown={(e) => enterTo(e, nextRow)} />
                                     </div>
-                                    {x.questionOrWord.trim() && (
-                                        <div className="word-say !p-0 !mt-1.5">
-                                            <button type="button" onClick={() => speak(x.questionOrWord.trim(), 0.7)} className="word-say-btn" aria-label={'Nghe ' + x.questionOrWord.trim()} title="Nghe phát âm"><Icon name="volume" size={13} /></button>
-                                            {x.ipa && <span className="word-ipa">{x.ipa}</span>}
-                                            {Sch.readingOf(x) && <span className="text-muted">· {Sch.readingOf(x)}</span>}
-                                        </div>
-                                    )}
+                                    {x.ipa && !x.open && <p className="mt-1 text-xs text-muted">{x.ipa}</p>}
                                     {x.open && (
                                         <div className="mt-2 grid gap-2 md:grid-cols-[12rem_1fr]">
                                             <input className="field" value={x.ipa} maxLength={80} placeholder="IPA /…/" aria-label="IPA" onChange={(e) => patch(x.key, { ipa: e.target.value })} />
@@ -7522,37 +7442,20 @@
 
         /* ---------- Kho của tôi (bảng) ---------- */
         const splitSentences = (text) => {
-            const paras = String(text || '').split(/\r?\n+/).map(p => p.replace(/\s+/g, ' ').trim()).filter(Boolean);
-            if (!paras.length) return [];
-            const out = [];
-            paras.forEach(p => {
-                const parts = p.split(/(?<=[.!?]["”’')\]]?)\s+(?=[A-Z0-9"“‘'(\[])/);
-                (parts.length > 1 ? parts : [p]).forEach(s => {
-                    const t = s.trim();
-                    if (t.length > 1) out.push(t);
-                });
-            });
-            return out.slice(0, 40);
-        };
-        const singleSentence = (raw, word) => {
-            const parts = splitSentences(raw);
-            if (!parts.length) return '';
-            const low = String(word || '').toLowerCase().trim();
-            const picked = (low && parts.find(s => s.toLowerCase().indexOf(low) >= 0)) || parts[0];
-            return picked.length > 240 ? picked.slice(0, 237).replace(/\s+\S*$/, '') + '…' : picked;
+            const clean = String(text || '').replace(/\s+/g, ' ').trim();
+            if (!clean) return [];
+            const parts = clean.split(/(?<=[.!?])\s+(?=[A-Z"“])/);
+            return (parts.length > 1 ? parts : [clean]).map(s => s.trim()).filter(s => s.length > 1).slice(0, 30);
         };
         const sentenceIndexOf = (sentences, word, hint) => {
-            const low = String(word || '').toLowerCase().trim();
-            if (low) {
-                const exact = sentences.findIndex(s => s.toLowerCase().indexOf(low) >= 0);
-                if (exact >= 0) return exact;
-            }
-            const hinted = String(hint || '').toLowerCase().trim();
+            const hinted = String(hint || '').toLowerCase();
             if (hinted) {
                 const hit = sentences.findIndex(s => s.toLowerCase().indexOf(hinted.slice(0, 48)) >= 0);
                 if (hit >= 0) return hit;
             }
-            return 0;
+            const low = String(word || '').toLowerCase();
+            const i = sentences.findIndex(s => low && s.toLowerCase().indexOf(low) >= 0);
+            return i >= 0 ? i : 0;
         };
         const markRanges = (sentence, words) => {
             const ranges = [];
@@ -7604,7 +7507,7 @@
                 if (b.kind === 'mark') {
                     return <span key={b.key} role="button" tabIndex={0} className={'cursor-pointer rounded px-0.5 transition-colors ' + (b.karaoke ? 'bg-amber-200/90 text-slate-900 font-medium' : 'bg-indigo-50 text-[#4338CA] border-b-2 border-[#4338CA]')} onClick={(e) => { e.stopPropagation(); onMark(b.id); }} onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); onMark(b.id); } }}>{b.text}</span>;
                 }
-                return <span key={b.key} className={'cursor-pointer rounded px-0.5 hover:underline decoration-dotted ' + (b.karaoke ? 'bg-amber-200/90 text-slate-900 font-medium transition-colors' : '')} onClick={(e) => { e.stopPropagation(); onAdd(b.text); }}>{b.text}</span>;
+                return <span key={b.key} className={b.karaoke ? 'bg-amber-200/90 text-slate-900 font-medium rounded px-0.5 transition-colors' : ''} onClick={(e) => { e.stopPropagation(); onAdd(b.text); }}>{b.text}</span>;
             });
         };
 
@@ -7624,9 +7527,6 @@
             const [charIndex, setCharIndex] = useState(-1);
             const [offer, setOffer] = useState(null);
             const [syncing, setSyncing] = useState(false);
-            const [looked, setLooked] = useState(null);
-            const lookupSeq = useRef(0);
-            useEffect(() => { if (E.Dict && !E.Dict.ready()) E.Dict.load(); }, []);
             const tokenRef = useRef(0);
             const playRef = useRef(() => {});
             const indexRef = useRef(0);
@@ -7733,8 +7633,8 @@
                         ipa: w.ipa,
                         meaning: w.meaning,
                         tip: w.tip,
-                        sentence: singleSentence(w.sentence, w.word),
-                        sentenceIndex: sentenceIndexOf(lines, w.word, w.sentence),
+                        sentence: w.sentence,
+                        sentenceIndex: w.sentenceIndex >= 0 && w.sentenceIndex < lines.length ? w.sentenceIndex : sentenceIndexOf(lines, w.word, w.sentence),
                         checked: true
                     })));
                     setPreview(!!result.preview);
@@ -7748,83 +7648,13 @@
                     setBusy(false);
                 }
             };
-            const lookupSmart = async (surface) => {
-                const raw = String(surface || '').trim().toLowerCase().replace(/^'+|'+$/g, '');
-                if (!raw || !E.Dict) return null;
-                if (!E.Dict.ready()) await E.Dict.load();
-                const stems = [raw];
-                if (raw.endsWith('ies') && raw.length > 4) stems.push(raw.slice(0, -3) + 'y');
-                if (raw.endsWith('es') && raw.length > 3) stems.push(raw.slice(0, -2));
-                if (raw.endsWith('s') && raw.length > 3) stems.push(raw.slice(0, -1));
-                if (raw.endsWith('ied') && raw.length > 4) stems.push(raw.slice(0, -3) + 'y');
-                if (raw.endsWith('ed') && raw.length > 4) { stems.push(raw.slice(0, -2), raw.slice(0, -1)); }
-                if (raw.endsWith('ing') && raw.length > 5) { stems.push(raw.slice(0, -3), raw.slice(0, -3) + 'e'); }
-                for (let i = 0; i < stems.length; i += 1) {
-                    const hit = E.Dict.exact(stems[i]);
-                    if (hit && hit.vi) return hit;
-                }
-                const remote = await E.Dict.lookup(raw);
-                if (remote && remote.vi) return remote;
-                if (stems.length > 1) {
-                    const remoteStem = await E.Dict.lookup(stems[1]);
-                    if (remoteStem && remoteStem.vi) return remoteStem;
-                }
-                return null;
-            };
             const toggleWord = (id) => setWords(list => list.map(w => (w.id === id ? Object.assign({}, w, { checked: !w.checked }) : w)));
-            const onMarkWord = (id) => {
-                const hit = words.find(w => w.id === id);
-                if (hit) {
-                    setLooked({ id: hit.id, word: hit.word, wordType: hit.wordType, ipa: hit.ipa, meaning: hit.meaning, tip: hit.tip, loading: !hit.meaning });
-                    if (!hit.meaning) {
-                        const seq = ++lookupSeq.current;
-                        lookupSmart(hit.word).then((e) => {
-                            if (e) {
-                                setWords(list => list.map(w => (w.id === hit.id ? Object.assign({}, w, { wordType: w.wordType || e.t || '', ipa: w.ipa || e.ipa || '', meaning: w.meaning || e.vi || '' }) : w)));
-                                if (seq === lookupSeq.current) setLooked({ id: hit.id, word: hit.word, wordType: hit.wordType || e.t || '', ipa: hit.ipa || e.ipa || '', meaning: e.vi || '', tip: hit.tip, loading: false });
-                            } else if (seq === lookupSeq.current) {
-                                setLooked(cur => (cur && cur.id === hit.id ? Object.assign({}, cur, { loading: false }) : cur));
-                            }
-                        });
-                    }
-                }
-                toggleWord(id);
-            };
-            const addPlain = (surface, sentIdx) => {
-                const clean = String(surface || '').trim();
-                if (!clean) return;
-                const low = clean.toLowerCase();
+            const addPlain = (surface) => {
+                if (preview) return;
+                const low = surface.toLowerCase();
                 const hit = words.find(w => w.word.toLowerCase() === low);
-                if (hit) { onMarkWord(hit.id); return; }
-                const sIdx = typeof sentIdx === 'number' ? sentIdx : index;
-                const localHit = E.Dict && E.Dict.ready() ? E.Dict.exact(low) : null;
-                const newId = 'm' + Date.now() + Math.floor(Math.random() * 100);
-                const initWord = {
-                    id: newId,
-                    word: clean,
-                    wordType: (localHit && localHit.t) || '',
-                    ipa: (localHit && localHit.ipa) || '',
-                    meaning: (localHit && localHit.vi) || '',
-                    tip: '',
-                    sentence: singleSentence(sentences[sIdx] || sentences[index] || '', clean),
-                    sentenceIndex: sIdx,
-                    checked: true
-                };
-                if (!preview) setWords(list => list.concat([initWord]));
-                setLooked({ id: newId, word: clean, wordType: initWord.wordType, ipa: initWord.ipa, meaning: initWord.meaning, tip: '', loading: !initWord.meaning });
-                if (!initWord.meaning) {
-                    const seq = ++lookupSeq.current;
-                    lookupSmart(clean).then((e) => {
-                        if (e) {
-                            if (!preview) {
-                                setWords(list => list.map(w => (w.id === newId ? Object.assign({}, w, { wordType: e.t || w.wordType, ipa: e.ipa || w.ipa, meaning: e.vi || w.meaning }) : w)));
-                            }
-                            if (seq === lookupSeq.current) setLooked({ id: newId, word: clean, wordType: e.t || '', ipa: e.ipa || '', meaning: e.vi || '', tip: '', loading: false });
-                        } else if (seq === lookupSeq.current) {
-                            setLooked(cur => (cur && cur.id === newId ? Object.assign({}, cur, { loading: false }) : cur));
-                        }
-                    });
-                }
+                if (hit) { toggleWord(hit.id); return; }
+                setWords(list => list.concat([{ id: 'm' + Date.now(), word: surface, wordType: '', ipa: '', meaning: '', tip: '', sentence: sentences[index] || '', sentenceIndex: index, checked: true }]));
             };
             const chosen = words.filter((w, i) => w.checked && !(preview && i >= 3));
             const allOn = words.length > 0 && words.every((w, i) => (preview && i >= 3) || w.checked);
@@ -7837,7 +7667,7 @@
                     wordType: w.wordType,
                     ipa: w.ipa,
                     answerOrMeaning: w.meaning,
-                    explanationOrExample: singleSentence(w.sentence || sentences[w.sentenceIndex] || '', w.word),
+                    explanationOrExample: sentences[w.sentenceIndex] || w.sentence || '',
                     exampleVi: w.tip,
                     keywords: w.tip ? [w.tip] : []
                 })));
@@ -7927,27 +7757,10 @@
                                     </div>
                                     <button type="button" aria-pressed={shadow} className={'inline-flex items-center gap-2 rounded-xl border px-3 min-h-[36px] text-sm font-medium ' + (shadow ? 'border-[#4338CA]/30 bg-[#4338CA]/10 text-[#4338CA]' : 'border-line text-ink2')} onClick={() => setShadow(v => !v)}><Icon name="mic" size={14} /> Tự dừng mỗi câu</button>
                                 </div>
-                                {looked && (
-                                    <div className="flex items-start gap-2.5 rounded-xl border border-line bg-surface2 px-3 py-2.5 text-sm">
-                                        <button type="button" className="word-say-btn mt-0.5" onClick={() => speak(looked.word, 0.7)} aria-label={'Nghe ' + looked.word} title="Nghe phát âm"><Icon name="volume" size={13} /></button>
-                                        <div className="min-w-0 flex-1">
-                                            <p className="flex flex-wrap items-baseline gap-1.5">
-                                                <b className="font-bold text-primary">{looked.word}</b>
-                                                {looked.wordType && <span className="text-xs text-muted">({looked.wordType})</span>}
-                                                {looked.ipa && <span className="text-xs text-ink2">{looked.ipa}</span>}
-                                                {Sch.readingOf({ ipa: looked.ipa }) && <span className="text-xs text-muted">· {Sch.readingOf({ ipa: looked.ipa })}</span>}
-                                            </p>
-                                            <p className="mt-0.5 text-sm text-ink">
-                                                {looked.loading ? <span className="text-xs text-muted">Đang tra nghĩa…</span> : (looked.meaning || <span className="text-xs text-muted">Chưa có trong từ điển nhanh — lưu vào Sổ từ rồi bấm AI để điền</span>)}
-                                            </p>
-                                        </div>
-                                        <button type="button" className="btn btn-ghost btn-sm btn-icon !w-7 !h-7 shrink-0" onClick={() => setLooked(null)} aria-label="Đóng tra nhanh"><Icon name="x" size={14} /></button>
-                                    </div>
-                                )}
                                 <div className="max-h-[48vh] space-y-1 overflow-y-auto text-[15px] leading-7 text-ink">
                                     {sentences.map((line, i) => (
                                         <p key={i} className={'cursor-pointer rounded px-1 ' + (i === index ? 'bg-slate-100/80' : '')} onClick={() => playAt(i)}>
-                                            {renderSentence(line, i === index, i === index ? charIndex : -1, preview ? words.slice(0, 3) : words, onMarkWord, (surface) => addPlain(surface, i))}
+                                            {renderSentence(line, i === index, i === index ? charIndex : -1, preview ? words.slice(0, 3) : words, toggleWord, addPlain)}
                                         </p>
                                     ))}
                                 </div>
@@ -7968,10 +7781,7 @@
                                                     <div className="space-y-2 py-1" aria-hidden="true"><div className="h-3 w-24 rounded bg-slate-200" /><div className="h-3 w-40 rounded bg-slate-100" /></div>
                                                 ) : (
                                                     <>
-                                                        <div className="flex items-start gap-2 pr-5">
-                                                            <button type="button" className="word-say-btn mt-0.5 shrink-0" onClick={(e) => { e.stopPropagation(); speak(w.word, 0.7); }} aria-label={'Nghe ' + w.word} title="Nghe phát âm"><Icon name="volume" size={13} /></button>
-                                                            <p className="min-w-0 font-semibold leading-snug">{w.word} {w.wordType && <span className="text-xs font-medium text-slate-400">{w.wordType}</span>}</p>
-                                                        </div>
+                                                        <p className="pr-5 font-semibold">{w.word} {w.wordType && <span className="text-xs font-medium text-slate-400">{w.wordType}</span>}</p>
                                                         {(w.ipa || reading) && <p className="mt-1 text-xs text-ink2">{w.ipa}{reading ? ' · ' + reading : ''}</p>}
                                                         {w.meaning && <p className="mt-1 text-sm">{w.meaning}</p>}
                                                         {w.tip && <p className="mt-1 text-xs text-slate-400">{w.tip}</p>}
@@ -8167,17 +7977,8 @@
             };
             const addRow = () => addRowTo(null);
             const newGroup = () => {
-                if (drafts && Array.isArray(drafts.list)) {
-                    const g = String(drafts.group || '').trim();
-                    const made = drafts.list.filter(x => x.questionOrWord.trim()).map(x => Sch.normalizeItem({
-                        type: 'vocab', group: g, questionOrWord: x.questionOrWord, answerOrMeaning: x.answerOrMeaning, wordType: x.wordType,
-                        ipa: x.ipa, vietSub: Sch.ipaToVi(x.ipa) || '', explanationOrExample: x.explanationOrExample, exampleVi: x.exampleVi, keywords: x.keywords
-                    }));
-                    if (made.length) {
-                        setItems(prev => prev.concat(made));
-                        toast('Đã lưu ' + made.length + ' từ đang nhập' + (g ? ' vào ' + g : '') + ' · mở nhóm mới', 'success');
-                    }
-                }
+                const typed = drafts && drafts.list.some(x => x.questionOrWord.trim() || x.answerOrMeaning.trim());
+                if (typed) { toast('Lưu hoặc bỏ các dòng đang nhập trước khi tạo nhóm mới', 'info'); return; }
                 setDrafts(startDrafts(nextUnitName(groups), '__new'));
                 window.setTimeout(() => { const el = document.querySelector('.batch-add'); if (el) el.scrollIntoView({ block: 'center', behavior: 'smooth' }); }, 60);
             };
@@ -8301,13 +8102,9 @@
             const exportExcel = () => {
                 if (!items.length || !window.XLSX) return;
                 const clean = Sec.stripSecrets(items);
-                const hasMcq = clean.some(t => t.type === 'mcq' || (t.options && t.options.some(Boolean)));
-                const dropCols = hasMcq ? null : new Set([7, 8, 9, 10]);
-                const pick = (row) => (dropCols ? row.filter((_, idx) => !dropCols.has(idx)) : row);
-                const cols = [6, 10, 22, 7, 50, 9, 16, 28, 28, 28, 28, 30, 50, 40, 30, 16, 7, 7, 8];
-                const data = [pick(Sch.EXCEL_HEADERS)].concat(clean.map((t, i) => pick(Sch.toExcelRow(t, i))));
+                const data = [Sch.EXCEL_HEADERS].concat(clean.map(Sch.toExcelRow));
                 const ws = XLSX.utils.aoa_to_sheet(data);
-                ws['!cols'] = pick(cols).map(w => ({ wch: w }));
+                ws['!cols'] = [6, 10, 22, 7, 50, 9, 16, 28, 28, 28, 28, 30, 50, 40, 30, 16, 7, 7, 8].map(w => ({ wch: w }));
                 const wb = XLSX.utils.book_new();
                 XLSX.utils.book_append_sheet(wb, ws, 'Kho học');
                 XLSX.writeFile(wb, 'kho-hoc-' + todayIso() + '.xlsx');
@@ -8407,9 +8204,6 @@
                         </button>
                         <button type="button" className="imp-btn" onClick={() => fileRef.current && fileRef.current.click()} title=".xlsx, .xls hoặc .csv, tên file thành tên nhóm">
                             <Icon name="upload" size={16} /><span>Nhập Excel</span>
-                        </button>
-                        <button type="button" className="imp-btn" disabled={!items.length} onClick={exportExcel} title="Tải toàn bộ kho từ về file Excel">
-                            <Icon name="download" size={16} /><span>Xuất Excel</span>
                         </button>
                         <button type="button" className="imp-sample" onClick={downloadSample} title="Tải file .xlsx mẫu 3 cột: Từ, Nghĩa, Ví dụ">File Excel mẫu</button>
                     </div>
@@ -9220,7 +9014,7 @@
             );
         };
         /* ===================== APP ROOT ===================== */
-        const BASE_TITLE = 'FPass';
+        const BASE_TITLE = 'FPass — Đúng nhịp học, vững phòng thi';
 
         const promptOf = (t) => {
             if (!t) return '';
@@ -9515,25 +9309,6 @@
                 onClose();
             };
             const [perm, setPerm] = useState(window.Notification ? Notification.permission : 'unsupported');
-            const [xmasOn, setXmasOn] = useState(() => !!(window.FPassChristmas && window.FPassChristmas.isEnabled && window.FPassChristmas.isEnabled()));
-            const [xmasPrefs, setXmasPrefs] = useState(() => (window.FPassChristmas && window.FPassChristmas.getUserPrefs ? window.FPassChristmas.getUserPrefs() : null));
-            const [xmasAudio, setXmasAudio] = useState(() => (window.FPassChristmas && window.FPassChristmas.audio ? window.FPassChristmas.audio.getState() : null));
-            useEffect(() => {
-                if (!window.FPassChristmas) return undefined;
-                const u1 = window.FPassChristmas.subscribe ? window.FPassChristmas.subscribe(() => {
-                    setXmasOn(!!window.FPassChristmas.isEnabled());
-                    setXmasPrefs(window.FPassChristmas.getUserPrefs());
-                    if (window.FPassChristmas.audio) setXmasAudio(window.FPassChristmas.audio.getState());
-                }) : null;
-                const u2 = window.FPassChristmas.audio && window.FPassChristmas.audio.subscribe
-                    ? window.FPassChristmas.audio.subscribe(setXmasAudio)
-                    : null;
-                return () => { if (u1) u1(); if (u2) u2(); };
-            }, []);
-            const setXmas = (patch) => {
-                if (!window.FPassChristmas || !window.FPassChristmas.setUserPrefs) return;
-                setXmasPrefs(window.FPassChristmas.setUserPrefs(patch));
-            };
             const account = Store.prefs.get('googleUser', null);
             const [leaving, setLeaving] = useState(false);
             const permLabel = perm === 'granted' ? 'Đã bật' : perm === 'denied' ? 'Bị chặn' : perm === 'unsupported' ? 'Không hỗ trợ' : 'Bật';
@@ -9553,38 +9328,6 @@
                         </div>
                         <PetToggle />
                         {obsidianOf(settingsFund) && <SkinPicker />}
-                        {xmasOn && xmasPrefs && (
-                            <div className="xmas-settings-box rounded-2xl border border-line bg-surface2/60 p-3.5 space-y-2">
-                                <p className="xmas-settings-title text-xs font-bold uppercase tracking-[0.12em] text-primary">Giao diện Giáng Sinh (cá nhân)</p>
-                                {[
-                                    ['music', 'Nhạc nền Giáng Sinh', 'Hiện trình phát nhạc nhỏ gọn trên thanh đầu trang'],
-                                    ['snow', 'Hiệu ứng tuyết rơi', 'Tuyết 3 chiều nhẹ nhàng (xuyên click)'],
-                                    ['seasonalBg', 'Hình nền Giáng Sinh', 'Không gian mùa đông phía sau và thẻ đồng hồ'],
-                                    ['reducedMotion', 'Giảm chuyển động', 'Tắt chuyển động tuyết, đèn nháy và hiệu ứng'],
-                                    ['focusMode', 'Chế độ tập trung', 'Ẩn bớt hiệu ứng trang trí khi đang học']
-                                ].map(([k, title, desc]) => (
-                                    <label key={k} className="flex items-center justify-between gap-3 py-1 cursor-pointer">
-                                        <span className="min-w-0">
-                                            <span className="block text-sm font-semibold text-ink">{title}</span>
-                                            <span className="block text-xs text-ink2">{desc}</span>
-                                        </span>
-                                        <input type="checkbox" className="w-4 h-4 accent-[#A51D2D] shrink-0" checked={!!xmasPrefs[k]} onChange={(e) => setXmas({ [k]: e.target.checked })} />
-                                    </label>
-                                ))}
-                                {xmasPrefs.music && xmasAudio && xmasAudio.ready && (
-                                    <div className="pt-2 mt-1 border-t border-line flex items-center gap-2.5">
-                                        <button type="button" className="btn btn-secondary btn-sm !px-2.5" onClick={() => window.FPassChristmas.audio.toggleMute()} aria-label={xmasAudio.muted ? 'Bật tiếng nhạc nền' : 'Tắt tiếng nhạc nền'}>
-                                            <Icon name={xmasAudio.muted ? 'mute' : 'volume'} size={14} />
-                                        </button>
-                                        <input type="range" min="0" max="100" step="1" className="flex-1 accent-[#A51D2D] cursor-pointer"
-                                            aria-label="Âm lượng nhạc nền Giáng Sinh"
-                                            value={Math.round((xmasAudio.muted ? 0 : xmasAudio.volume) * 100)}
-                                            onChange={(e) => window.FPassChristmas.audio.setVolume(Number(e.target.value) / 100)} />
-                                        <span className="tnum text-xs font-semibold text-ink2 w-9 text-right">{Math.round((xmasAudio.muted ? 0 : xmasAudio.volume) * 100)}%</span>
-                                    </div>
-                                )}
-                            </div>
-                        )}
                         <button type="button" className="hub-row" onClick={() => { onClose(); openBilling('code'); }}>
                             <span className="bill-stat-ic"><Icon name="gem" size={18} /></span>
                             <span className="min-w-0 flex-1 text-left">
@@ -10324,7 +10067,7 @@
                 let go = '';
                 go = readGo();
                 if (!go) return;
-                try { history.replaceState({ fpassNav: true, mode: nav.mode, tab: nav.tab, view: nav.view, packId: nav.packId, block: nav.block, inSession: !!session }, '', location.pathname); } catch (e) {}
+                try { history.replaceState(null, '', location.pathname); } catch (e) {}
                 if (go === 'today' || go === 'plan') dispatch({ type: 'TAB', tab: 'today', force: true });
                 else if (go === 'reading' || go === 'import') dispatch({ type: 'TAB', tab: 'library', force: true });
                 else if (go === 'exams') dispatch({ type: 'SWITCH_MODE', mode: 'bank', force: true });
@@ -10334,62 +10077,6 @@
                 else if (go === 'video') setGuideOpen(true);
                 else if (go === 'legal-id' || go === 'legal-pay' || go === 'legal-study') setLegalTab(go.slice(6));
             }, [loaded, planReady]);
-
-            /* Đồng bộ lịch sử trình duyệt (pushState / popstate) để nút Back quay lại đúng màn trước trong /app thay vì nhảy thẳng về trang chủ */
-            const histReady = useRef(false);
-            const fromPop = useRef(false);
-            const lastNavKey = useRef('');
-            const curSnapRef = useRef(null);
-            const navBusyRef = useRef(false);
-            navBusyRef.current = !!nav.busy;
-
-            useEffect(() => {
-                const safeView = (nav.view === 'eos' || nav.view === 'burst') ? 'pack' : nav.view;
-                const snap = { fpassNav: true, mode: nav.mode, tab: nav.tab, view: safeView, packId: nav.packId, block: nav.block, inSession: !!session };
-                const key = [snap.mode, snap.tab, snap.view, snap.packId || '', snap.inSession ? 1 : 0].join('|');
-                curSnapRef.current = snap;
-                if (!histReady.current) {
-                    histReady.current = true;
-                    lastNavKey.current = key;
-                    try { history.replaceState(snap, '', location.pathname + location.search); } catch (e) {}
-                    return;
-                }
-                if (fromPop.current) {
-                    fromPop.current = false;
-                    lastNavKey.current = key;
-                    return;
-                }
-                if (key !== lastNavKey.current) {
-                    lastNavKey.current = key;
-                    try { history.pushState(snap, '', location.pathname); } catch (e) {}
-                }
-            }, [nav.mode, nav.tab, nav.view, nav.packId, nav.block, session]);
-
-            useEffect(() => {
-                const onPop = (ev) => {
-                    const st = ev.state;
-                    if (!st || !st.fpassNav) return;
-                    if (navBusyRef.current && !confirm('Bạn đang giữa một ca / phòng thi. Thoát ra?')) {
-                        try { if (curSnapRef.current) history.pushState(curSnapRef.current, '', location.pathname); } catch (e) {}
-                        return;
-                    }
-                    fromPop.current = true;
-                    if (!st.inSession) setSession(null);
-                    dispatch({
-                        type: 'RESTORE',
-                        state: {
-                            mode: st.mode === 'bank' ? 'bank' : 'self',
-                            tab: st.tab || 'today',
-                            view: st.view || 'shelf',
-                            packId: st.packId || null,
-                            block: st.block || 'it'
-                        }
-                    });
-                    window.scrollTo(0, 0);
-                };
-                window.addEventListener('popstate', onPop);
-                return () => window.removeEventListener('popstate', onPop);
-            }, []);
 
             const cur = plan ? Plan.currentSlot(plan.slots, new Date(now)) : { kind: 'NONE', slot: null };
             const petNow = usePetEngine({ plan, now, tier: tierAttr, toast, setPlan });
@@ -10555,10 +10242,6 @@
                         <button type="button" className="side-link" onClick={openSupport}><Icon name="headset" size={18} /> Hỗ trợ & FAQ</button>
                         <button type="button" className="side-link" onClick={openFeedback}><Icon name="bulb" size={18} /> Góp ý</button>
                     </div>
-                    <div className="xmas-side-foot" aria-hidden="true">
-                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M12 2L6 10h4l-5 8h14l-5-8h4L12 2z"/><path d="M12 18v4"/></svg>
-                        <span>Christmas Edition</span>
-                    </div>
                 </>
             );
             const openMyPack = (id) => {
@@ -10629,7 +10312,6 @@
                                 )}
                                 <button type="button" className="btn btn-ghost btn-icon hidden sm:inline-flex lg:hidden" onClick={() => setGuideOpen(true)} aria-label="Video hướng dẫn"><Icon name="play" size={16} /></button>
                                 {!obsidian && <button type="button" className="top-plan lg:hidden" onClick={() => setBilling('ai')} aria-label="Gói & Nhập mã" title="Gói & Nhập mã"><Icon name="gem" size={15} /> <span>Gói</span></button>}
-                                <span id="xmas-header-slot" className="xmas-header-slot" />
                                 <button type="button" className="btn btn-ghost btn-icon hidden sm:inline-flex" onClick={() => setMuted(!muted)} aria-pressed={!muted} aria-label={muted ? 'Bật âm thanh' : 'Tắt âm thanh'}><Icon name={muted ? 'mute' : 'volume'} /></button>
                                 <button type="button" className={'btn btn-sm ' + (googleAccount && googleAccount.email ? 'min-w-0 btn-secondary' : 'shrink-0 whitespace-nowrap btn-primary')} onClick={() => { setPendingGift(''); setGoogleReason('save'); setGoogleOpen(true); }}>
                                     <span className="block max-w-[150px] truncate sm:max-w-[200px]">{googleAccount && googleAccount.email ? googleAccount.email : 'Đăng nhập'}</span>
