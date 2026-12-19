@@ -3982,10 +3982,11 @@
                 '2': () => { if (result || held) return false; if (mode === 'flash') { if (flipped) gradeFlash(true); } else pickMcq(1); },
                 '3': () => { if (result || held) return false; pickMcq(2); },
                 '4': () => { if (result || held) return false; pickMcq(3); },
-                a: () => { if (result || held) return false; pickMcq(0); },
+                // Lật thẻ: A lùi, D sang thẻ sau (như ← →). Chế độ trắc nghiệm: A/D vẫn chọn đáp án.
+                a: () => { if (mode === 'flash') { prev(); return; } if (result || held) return false; pickMcq(0); },
                 b: () => { if (result || held) return false; pickMcq(1); },
                 c: () => { if (result || held) return false; pickMcq(2); },
-                d: () => { if (result || held) return false; pickMcq(3); }
+                d: () => { if (mode === 'flash') { next(); return; } if (result || held) return false; pickMcq(3); }
             });
 
             if (done) {
@@ -4105,16 +4106,16 @@
                                 </div>
                             </div>
                             <div className="flash-actions">
-                                <button type="button" onClick={prev} disabled={index === 0} className="btn btn-secondary btn-icon" aria-label="Thẻ trước"><Icon name="left" /></button>
+                                <button type="button" onClick={prev} disabled={index === 0} className="btn btn-secondary btn-icon" aria-label="Thẻ trước" title="Thẻ trước (A)"><Icon name="left" /></button>
                                 {flipped ? (
                                     <>
                                         <button type="button" onClick={() => gradeFlash(false)} className="btn btn-danger btn-lg" disabled={held}>Cần ôn <Kbd>1</Kbd></button>
                                         <button type="button" onClick={() => gradeFlash(true)} className="btn btn-success btn-lg" disabled={held}>Đã nhớ <Kbd>2</Kbd></button>
                                     </>
                                 ) : (
-                                    <p className="text-sm text-muted px-2 text-center"><Kbd>Space</Kbd> lật · <Kbd>1</Kbd> cần ôn · <Kbd>2</Kbd> đã nhớ · <Kbd>H</Kbd> highlight</p>
+                                    <p className="text-sm text-muted px-2 text-center"><Kbd>Space</Kbd> lật · <Kbd>A</Kbd>/<Kbd>D</Kbd> thẻ trước/sau · <Kbd>1</Kbd> cần ôn · <Kbd>2</Kbd> đã nhớ · <Kbd>H</Kbd> highlight</p>
                                 )}
-                                <button type="button" onClick={next} className="btn btn-secondary btn-icon" aria-label="Thẻ sau"><Icon name="right" /></button>
+                                <button type="button" onClick={next} className="btn btn-secondary btn-icon" aria-label="Thẻ sau" title="Thẻ sau (D)"><Icon name="right" /></button>
                             </div>
                             {held && (
                                 <div className="max-w-xl mx-auto mt-4">
