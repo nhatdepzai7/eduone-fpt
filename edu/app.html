@@ -1344,7 +1344,8 @@
             .label { @apply block text-xs font-semibold mb-1; color: var(--ink-2); }
             .kbd { @apply inline-flex items-center justify-center min-w-[1.5rem] h-6 px-1.5 rounded-md text-[11px] font-semibold; font-family: 'JetBrains Mono', ui-monospace, monospace; background: var(--surface-2); border: 1px solid var(--border); border-bottom-width: 2px; color: var(--ink-2); }
             .tab { @apply inline-flex items-center gap-2 px-3 min-h-[40px] rounded-xl text-sm font-medium; color: var(--ink-2); }
-            .tab[aria-selected="true"] { background: var(--ink); color: #fff; }
+            /* Tab đang chọn: nền tím đậm + chữ trắng thay cho đen/trắng, để chế độ tối của trình duyệt (tự đảo màu nền) không làm chữ chìm vào nền. */
+            .tab[aria-selected="true"] { background: var(--primary); color: #fff; }
             .tab:hover:not([aria-selected="true"]) { background: var(--surface-2); }
         }
     </style>
@@ -3816,7 +3817,9 @@
             const [done, setDone] = useState(false);
             const [known, setKnown] = useState([]);
             const [forgot, setForgot] = useState([]);
-            const [face, setFace] = useState('recall');
+            /* Mặt trước thẻ: recall = Gợi nhớ, recognize = Anh → Việt, meaning = Việt → Anh. Nhớ lựa chọn cho lần sau. */
+            const [face, setFaceRaw] = useState(() => { const v = Store.prefs.get('flashFace', 'recall'); return ['recall', 'recognize', 'meaning'].indexOf(v) >= 0 ? v : 'recall'; });
+            const setFace = (v) => { setFaceRaw(v); setFlipped(false); try { Store.prefs.set('flashFace', v); } catch (e) {} };
             const [mode, setMode] = useState(session.mode === 'test' ? 'test' : session.mode === 'listen' ? 'listen' : 'flash');
             const [typed, setTyped] = useState('');
             const [result, setResult] = useState(null);
@@ -4015,7 +4018,9 @@
 
             const cloze = t && !isMcq ? Sch.blankOut(t.explanationOrExample || '', t.questionOrWord) : '';
             const hasBlank = cloze.indexOf('_____') >= 0;
-            const front = !t ? '' : isMcq ? t.questionOrWord : (face === 'recognize' ? t.questionOrWord : Sch.recallPromptOf(t));
+            const viFront = !t || isMcq ? '' : String(t.answerOrMeaning || '').trim();
+            const faceNow = face === 'meaning' && !viFront ? 'recall' : face;
+            const front = !t ? '' : isMcq ? t.questionOrWord : (faceNow === 'recognize' ? t.questionOrWord : faceNow === 'meaning' ? viFront : Sch.recallPromptOf(t));
 
             return (
                 <div className="max-w-3xl mx-auto">
@@ -4050,7 +4055,8 @@
                                 <div className="flex flex-wrap justify-center gap-2 mb-3">
                                     <div role="tablist" aria-label="Mặt trước" className="flex gap-1 p-1 rounded-xl bg-surface border border-line">
                                         <button type="button" role="tab" aria-selected={face === 'recall'} className="tab min-h-[36px]" onClick={() => setFace('recall')}>Gợi nhớ</button>
-                                        <button type="button" role="tab" aria-selected={face === 'recognize'} className="tab min-h-[36px]" onClick={() => setFace('recognize')}>Nhận mặt chữ</button>
+                                        <button type="button" role="tab" aria-selected={face === 'recognize'} className="tab min-h-[36px]" title="Nhận mặt chữ: thấy từ tiếng Anh, đoán nghĩa tiếng Việt" onClick={() => setFace('recognize')}>Anh → Việt</button>
+                                        <button type="button" role="tab" aria-selected={face === 'meaning'} className="tab min-h-[36px]" title="Thấy nghĩa tiếng Việt, nhớ ra từ tiếng Anh" onClick={() => setFace('meaning')}>Việt → Anh</button>
                                     </div>
                                     {preparing && <span className="text-sm text-muted self-center">Đang soạn câu hỏi gợi nhớ…</span>}
                                 </div>
@@ -4061,8 +4067,8 @@
                                     <div className="face front card rounded-3xl overflow-hidden" style={{ boxShadow: '0 20px 25px -5px rgba(15,23,42,.08), 0 8px 10px -6px rgba(15,23,42,.04), 0 0 0 1px rgba(15,23,42,.06)' }}>
                                         <div className="h-1.5" style={{ background: Sch.groupColor(t.group || t.questionOrWord) }} />
                                         <div className="px-6 sm:px-10 pt-10 pb-8 flex flex-col items-center text-center">
-                                            <p className="text-xs font-semibold uppercase tracking-wider text-muted mb-4 text-flow">{t.group || 'Chưa nhóm'} · {isMcq ? 'Câu hỏi' : face === 'recognize' ? 'Từ' : 'Gợi nhớ'}</p>
-                                            <p className={'font-semibold text-ink text-flow reading ' + (!isMcq && face === 'recognize' ? 'text-4xl' : 'text-xl sm:text-2xl')}>
+                                            <p className="text-xs font-semibold uppercase tracking-wider text-muted mb-4 text-flow">{t.group || 'Chưa nhóm'} · {isMcq ? 'Câu hỏi' : faceNow === 'recognize' ? 'Từ' : faceNow === 'meaning' ? 'Nghĩa → từ tiếng Anh' : 'Gợi nhớ'}</p>
+                                            <p className={'font-semibold text-ink text-flow reading ' + (!isMcq && faceNow === 'recognize' ? 'text-4xl' : !isMcq && faceNow === 'meaning' ? 'text-2xl sm:text-3xl' : 'text-xl sm:text-2xl')}>
                                                 <Hl text={front} keywords={t.keywords} on={hl} />
                                             </p>
                                             {isMcq && (
@@ -4070,7 +4076,7 @@
                                                     {t.options.map((o, i) => o ? <li key={i} className="text-flow text-ink2"><span className="tnum font-semibold mr-2">{Sch.LETTERS[i]}.</span>{o}</li> : null)}
                                                 </ol>
                                             )}
-                                            {!isMcq && face === 'recognize' && t.ipa && <p className="text-lg text-ink2 mt-3">{t.ipa}</p>}
+                                            {!isMcq && faceNow === 'recognize' && t.ipa && <p className="text-lg text-ink2 mt-3">{t.ipa}</p>}
                                             <p className="text-sm text-muted mt-8">Nhấn thẻ hoặc <Kbd>Space</Kbd> để lật</p>
                                         </div>
                                     </div>
