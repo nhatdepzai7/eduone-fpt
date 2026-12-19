@@ -125,7 +125,7 @@ return 1
 const TAKE_PASSAGE = `
 local burst = redis.call('INCR', KEYS[2])
 if burst == 1 then redis.call('EXPIRE', KEYS[2], 60) end
-if burst > 40 then return '2:0:0:0:0' end
+if burst > 40 then return '2:0:0:0:0:0' end
 local today = ARGV[2]
 local day = redis.call('HGET', KEYS[1], 'scanDay') or ''
 local todayCount = tonumber(redis.call('HGET', KEYS[1], 'scanToday') or '0') or 0
@@ -136,14 +136,14 @@ local unlocked = redis.call('HGET', KEYS[1], 'ai')
 local used = tonumber(redis.call('HGET', KEYS[1], 'aiUsed') or '0') or 0
 local scans = tonumber(redis.call('HGET', KEYS[1], 'scans') or '0') or 0
 local limit = tonumber(ARGV[1]) + extra
-if todayCount >= 15 then return '5:' .. used .. ':0:' .. scans .. ':' .. scans end
+if todayCount >= 15 then return '5:' .. used .. ':0:' .. scans .. ':' .. scans .. ':' .. limit end
 local allow = 0
 if unlocked == '1' and extra == 0 then
   allow = 1
 else
   local scanCap = 2 + grant
   if used + 10 > limit or scans >= scanCap then
-    return '3:' .. used .. ':0:' .. scans .. ':' .. scans
+    return '3:' .. used .. ':0:' .. scans .. ':' .. scans .. ':' .. limit
   end
   allow = 1
 end
@@ -155,10 +155,10 @@ if allow == 1 then
   end
 end
 if unlocked == '1' and extra == 0 then
-  return '1:' .. used .. ':1:' .. scans .. ':' .. scans
+  return '1:' .. used .. ':1:' .. scans .. ':' .. scans .. ':' .. limit
 end
 local nextScans = redis.call('HINCRBY', KEYS[1], 'scans', 1)
-return '1:' .. used .. ':0:' .. nextScans .. ':' .. scans
+return '1:' .. used .. ':0:' .. nextScans .. ':' .. scans .. ':' .. limit
 `;
 
 const CHARGE_WORDS = `
@@ -387,7 +387,7 @@ function readPassageFlag(row) {
         unlocked: Number(parts[2]) === 1,
         scans: Math.max(0, Math.floor(Number(parts[3]) || 0)),
         prev: Math.max(0, Math.floor(Number(parts[4]) || 0)),
-        limit: AI_FREE
+        limit: Math.max(AI_FREE, Math.floor(Number(parts[5]) || AI_FREE))
     };
 }
 

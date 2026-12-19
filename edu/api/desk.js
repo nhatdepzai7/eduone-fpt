@@ -1,4 +1,4 @@
-import { handleExams, handleGiftcodes, handleGuide, handleLogin, handleQuotas, handleVisits } from '../server/admin-routes.js';
+import { handleChristmas, handleExams, handleGiftcodes, handleGuide, handleLogin, handleQuotas, handleVisits } from '../server/admin-routes.js';
 import { json, mount } from '../server/http.js';
 
 function actionOf(req) {
@@ -18,6 +18,7 @@ async function handle(req, env) {
     if (action === 'visits') return handleVisits(req, env);
     if (action === 'giftcodes') return handleGiftcodes(req, env);
     if (action === 'guide') return handleGuide(req, env);
+    if (action === 'christmas') return handleChristmas(req, env);
     return json(404, { error: 'Không có route này.' });
 }
 
